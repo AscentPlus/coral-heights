@@ -148,6 +148,11 @@ try:
 except ImportError:
     pass
 
+# Session expiration & idle timeout
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_AGE = env.int('SESSION_COOKIE_AGE', default=1800)
+SESSION_SAVE_EVERY_REQUEST = True
+
 # Security hardening for production
 if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)

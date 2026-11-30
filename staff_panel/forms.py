@@ -200,18 +200,75 @@ class ContactInformationForm(forms.ModelForm):
 class GalleryImageForm(forms.ModelForm):
     class Meta:
         model = GalleryImage
-        fields = ['title', 'image', 'show_on_home', 'display_order']
+        fields = [
+            'title', 'media_type', 'image', 'video',
+            'video_orientation', 'show_on_home', 'display_order',
+        ]
         widgets = {
             'title': forms.TextInput(attrs={
                 'class': input_style,
-                'placeholder': 'Optional caption or title',
             }),
-            'image': forms.FileInput(attrs={'class': file_style}),
+            'media_type': forms.Select(attrs={
+                'class': input_style,
+                'x-model': 'mediaType',
+                '@change': 'onMediaTypeChange',
+            }),
+            'image': forms.FileInput(attrs={
+                'class': file_style,
+                'accept': 'image/*',
+            }),
+            'video': forms.FileInput(attrs={
+                'class': file_style,
+                'accept': 'video/mp4,video/webm,.mp4,.webm',
+                '@change': 'onVideoFileChange',
+            }),
+            'video_orientation': forms.HiddenInput(attrs={
+                ':value': 'videoOrientation',
+            }),
             'show_on_home': forms.CheckboxInput(attrs={
                 'class': 'w-4 h-4 text-teal-800 rounded border-slate-300 focus:ring-teal-700',
             }),
             'display_order': forms.NumberInput(attrs={'class': input_style}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['video_orientation'].required = False
+        self.fields['media_type'].choices = [
+            ('', 'Select media type...'),
+            ('image', 'Image'),
+            ('video', 'Video'),
+        ]
+        if not (self.instance and self.instance.pk) and not self.is_bound:
+            self.initial['media_type'] = ''
+
+    def clean(self):
+        cleaned_data = super().clean()
+        media_type = cleaned_data.get('media_type')
+        if not cleaned_data.get('video_orientation'):
+            cleaned_data['video_orientation'] = 'landscape'
+        image = cleaned_data.get('image')
+        video = cleaned_data.get('video')
+
+        has_existing_image = bool(self.instance and self.instance.pk and self.instance.image)
+        has_existing_video = bool(self.instance and self.instance.pk and self.instance.video)
+
+        if media_type == 'image' and not image and not has_existing_image:
+            self.add_error('image', "No image file was received. Please choose an image file.")
+        elif media_type == 'video' and not video and not has_existing_video:
+            self.add_error('video', "No video file was received. Please choose an MP4 or WebM file.")
+
+        return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if instance.media_type == 'video':
+            instance.image = None
+        else:
+            instance.video = None
+        if commit:
+            instance.save()
+        return instance
 
     def clean_show_on_home(self):
         show_on_home = self.cleaned_data.get('show_on_home')
@@ -221,7 +278,7 @@ class GalleryImageForm(forms.ModelForm):
                 qs = qs.exclude(pk=self.instance.pk)
             if qs.count() >= HOME_GALLERY_MAX:
                 raise forms.ValidationError(
-                    f"Maximum {HOME_GALLERY_MAX} images can be featured on the homepage. Uncheck another image first."
+                    f"Maximum {HOME_GALLERY_MAX} items can be featured on the homepage. Uncheck another item first."
                 )
         return show_on_home
 

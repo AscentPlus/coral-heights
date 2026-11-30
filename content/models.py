@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 
 
@@ -231,26 +232,64 @@ HOME_GALLERY_MAX = 7
 
 
 class GalleryImage(models.Model):
+    MEDIA_TYPE_CHOICES = [
+        ('image', 'Image'),
+        ('video', 'Video'),
+    ]
+    ORIENTATION_CHOICES = [
+        ('landscape', 'Landscape'),
+        ('portrait', 'Portrait'),
+    ]
+
     title = models.CharField(
         max_length=150, blank=True, help_text="Optional caption or title")
-    image = models.ImageField(upload_to='gallery/')
+    media_type = models.CharField(
+        max_length=10,
+        choices=MEDIA_TYPE_CHOICES,
+        default='image',
+    )
+    image = models.ImageField(upload_to='gallery/', blank=True, null=True)
+    video = models.FileField(
+        upload_to='gallery/videos/',
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['mp4', 'webm'])],
+    )
+    video_orientation = models.CharField(
+        max_length=10,
+        choices=ORIENTATION_CHOICES,
+        default='landscape',
+        help_text="Orientation for uploaded videos (landscape or portrait).",
+    )
     show_on_home = models.BooleanField(
         default=False,
-        help_text=f"Show this photo in the homepage gallery section (max {HOME_GALLERY_MAX})."
+        help_text=f"Show this item in the homepage gallery section (max {HOME_GALLERY_MAX})."
     )
     display_order = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['display_order', '-created_at']
-        verbose_name = 'Gallery Image'
-        verbose_name_plural = 'Gallery Images'
+        verbose_name = 'Gallery Item'
+        verbose_name_plural = 'Gallery Items'
 
     def __str__(self):
-        return self.title or f"Gallery Photo #{self.id}"
+        return self.title or f"Gallery Item #{self.id}"
+
+    @property
+    def is_video(self):
+        return self.media_type == 'video' and bool(self.video)
+
+    @property
+    def media_url(self):
+        if self.is_video:
+            return self.video.url
+        return self.image.url if self.image else ''
 
     @property
     def is_portrait(self):
+        if self.media_type == 'video':
+            return self.video_orientation == 'portrait'
         try:
             return bool(self.image and self.image.height > self.image.width)
         except Exception:

@@ -52,6 +52,58 @@ document.addEventListener('alpine:init', function () {
       hide: function () { this.open = false; },
     };
   });
+
+  Alpine.data('galleryUploadForm', function () {
+    return {
+      mediaType: '',
+      videoOrientation: 'landscape',
+
+      init: function () {
+        var initial = this.$el.dataset.initialMediaType;
+        if (initial === 'video' || initial === 'image') {
+          this.mediaType = initial;
+        }
+        var initialOrientation = this.$el.dataset.initialVideoOrientation;
+        if (initialOrientation === 'portrait' || initialOrientation === 'landscape') {
+          this.videoOrientation = initialOrientation;
+        }
+      },
+
+      onMediaTypeChange: function (event) {
+        this.mediaType = event.target.value;
+      },
+
+      onVideoFileChange: function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var self = this;
+        var url = URL.createObjectURL(file);
+        var probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.onloadedmetadata = function () {
+          var orientation = (probe.videoHeight > probe.videoWidth) ? 'portrait' : 'landscape';
+          self.videoOrientation = orientation;
+          var hiddenInput = document.getElementById('id_video_orientation');
+          if (hiddenInput) {
+            hiddenInput.value = orientation;
+          }
+          URL.revokeObjectURL(url);
+        };
+        probe.onerror = function () {
+          URL.revokeObjectURL(url);
+        };
+        probe.src = url;
+      },
+
+      get isImage() {
+        return this.mediaType === 'image';
+      },
+
+      get isVideo() {
+        return this.mediaType === 'video';
+      }
+    };
+  });
 });
 
 document.addEventListener('DOMContentLoaded', function () {

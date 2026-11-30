@@ -42,13 +42,29 @@
     </svg>
   </button>
 
-  <!-- Backdrop click area + Active Image -->
+  <!-- Backdrop click area + Active Image / Video -->
   <div class="relative z-10 max-w-5xl w-full flex flex-col items-center" @click.self="close">
     <img
-      :src="currentSrc"
+      x-show="isImage"
+      :src="currentImageSrc"
       :alt="currentAlt"
+      draggable="false"
+      @contextmenu.prevent="noop"
       class="max-h-[82vh] max-w-full w-auto object-contain rounded-none select-none"
     />
+    <video
+      x-show="isVideo"
+      x-ref="lightboxVideo"
+      :src="currentVideoSrc"
+      controls
+      playsinline
+      autoplay
+      disablepictureinpicture
+      disableremoteplayback
+      controlslist="nodownload noremoteplayback"
+      @contextmenu.prevent="noop"
+      class="max-h-[82vh] max-w-full w-auto object-contain rounded-none bg-black select-none"
+    ></video>
     <p
       x-show="hasCaption"
       x-text="currentTitle"

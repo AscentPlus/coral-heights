@@ -66,6 +66,16 @@ document.addEventListener('alpine:init', () => {
       }
 
       document.body.classList.add('mobile-intro-lock');
+
+      const video = this.$refs.video;
+      if (video && video.dataset.src) {
+        video.muted = true;
+        video.src = video.dataset.src;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      }
     },
 
     get overlayClasses() {
@@ -77,12 +87,18 @@ document.addEventListener('alpine:init', () => {
     dismissImmediate() {
       this.dismissed = true;
       document.body.classList.remove('mobile-intro-lock');
+      if (this.$refs.video) {
+        this.$refs.video.pause();
+      }
     },
 
     dismiss() {
       if (this.fading || this.dismissed) return;
       this.fading = true;
       document.body.classList.remove('mobile-intro-lock');
+      if (this.$refs.video) {
+        this.$refs.video.pause();
+      }
 
       window.setTimeout(() => {
         this.dismissed = true;
@@ -1510,8 +1526,16 @@ document.addEventListener('alpine:init', () => {
       const els = this.$el.querySelectorAll('.gallery-lightbox-item');
       this.items = Array.from(els).map((el) => ({
         src: el.dataset.gallerySrc || '',
+        type: el.dataset.galleryType || 'image',
         title: el.dataset.galleryTitle || ''
       }));
+    },
+
+    _pauseVideo() {
+      const video = this.$refs.lightboxVideo;
+      if (video && typeof video.pause === 'function') {
+        video.pause();
+      }
     },
 
     openAt(event) {
@@ -1524,22 +1548,43 @@ document.addEventListener('alpine:init', () => {
     },
 
     close() {
+      this._pauseVideo();
       this.isOpen = false;
       document.body.classList.remove('overflow-hidden');
     },
 
     next() {
       if (!this.isOpen || this.items.length < 2) return;
+      this._pauseVideo();
       this.activeIndex = (this.activeIndex + 1) % this.items.length;
     },
 
     prev() {
       if (!this.isOpen || this.items.length < 2) return;
+      this._pauseVideo();
       this.activeIndex = (this.activeIndex - 1 + this.items.length) % this.items.length;
     },
 
+    noop() {},
+
     get hasMultiple() {
       return this.items.length > 1;
+    },
+
+    get isVideo() {
+      return Boolean(this.items[this.activeIndex] && this.items[this.activeIndex].type === 'video');
+    },
+
+    get isImage() {
+      return !this.isVideo;
+    },
+
+    get currentImageSrc() {
+      return this.isVideo ? '' : this.currentSrc;
+    },
+
+    get currentVideoSrc() {
+      return this.isVideo ? this.currentSrc : '';
     },
 
     get currentSrc() {

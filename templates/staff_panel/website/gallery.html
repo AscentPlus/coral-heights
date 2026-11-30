@@ -1,7 +1,7 @@
 {% extends 'staff_panel/base.html' %}
 
-{% block title %}Photo Gallery — Staff Portal{% endblock %}
-{% block header_title %}Photo Gallery{% endblock %}
+{% block title %}Gallery — Staff Portal{% endblock %}
+{% block header_title %}Gallery{% endblock %}
 
 {% block content %}
 <div class="space-y-8 max-w-7xl mx-auto">
@@ -12,9 +12,9 @@
       <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
         <a href="{% url 'staff_panel:website' %}" class="hover:text-teal-900 transition-colors">Website Content</a>
         <span>&rarr;</span>
-        <span class="text-teal-950 font-bold">Photo Gallery</span>
+        <span class="text-teal-950 font-bold">Gallery</span>
       </div>
-      <h3 class="font-serif font-bold text-2xl sm:text-3xl text-teal-950">Hotel Photo Gallery</h3>
+      <h3 class="font-serif font-bold text-2xl sm:text-3xl text-teal-950">Gallery</h3>
     </div>
 
     <div>
@@ -28,10 +28,10 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-    <!-- Left: Uploaded Photos Table -->
+    <!-- Left: Uploaded Media Table -->
     <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h4 class="font-serif font-bold text-xl text-teal-950">Uploaded Photos</h4>
+        <h4 class="font-serif font-bold text-xl text-teal-950">Uploaded Media</h4>
         <div class="flex items-center gap-2">
           <span class="px-3 py-1 bg-teal-50 text-teal-900 rounded-full text-xs font-bold">{{ home_count }}/{{ home_max }} on Home</span>
           <span class="px-3 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-bold">{{ photos|length }} Total</span>
@@ -42,7 +42,7 @@
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
-              <th class="py-3 px-3">Photo</th>
+              <th class="py-3 px-3">Media</th>
               <th class="py-3 px-3 text-center">Home</th>
               <th class="py-3 px-3 text-center">Order</th>
               <th class="py-3 px-3 text-right">Actions</th>
@@ -53,12 +53,21 @@
               <tr class="hover:bg-slate-50/80 transition-colors {% if edit_photo and edit_photo.id == photo.id %}bg-amber-50/50{% endif %}">
                 <td class="py-3.5 px-3">
                   <div class="flex items-center gap-3">
-                    {% if photo.image %}
+                    {% if photo.is_video %}
+                      <div class="relative w-14 h-12 rounded-lg border border-slate-200 shadow-xs flex-shrink-0 overflow-hidden bg-slate-900">
+                        <video src="{{ photo.video.url }}#t=0.1" muted playsinline preload="metadata" class="w-full h-full object-cover"></video>
+                        <span class="absolute inset-0 flex items-center justify-center bg-black/25 text-white">
+                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                      </div>
+                    {% elif photo.image %}
                       <img src="{{ photo.image.url }}" alt="{{ photo.title|default:'Gallery photo' }}" class="w-14 h-12 object-cover rounded-lg border border-slate-200 shadow-xs flex-shrink-0">
                     {% endif %}
                     <div>
-                      <p class="font-bold text-slate-900 leading-tight">{{ photo.title|default:"Untitled Photo" }}</p>
-                      <p class="text-[11px] text-slate-500">{% if photo.is_portrait %}Portrait{% else %}Landscape{% endif %}</p>
+                      <p class="font-bold text-slate-900 leading-tight">{{ photo.title|default:"Untitled Item" }}</p>
+                      <p class="text-[11px] text-slate-500">
+                        {% if photo.is_video %}Video{% else %}Image{% endif %} &middot; {% if photo.is_portrait %}Portrait{% else %}Landscape{% endif %}
+                      </p>
                     </div>
                   </div>
                 </td>
@@ -80,9 +89,9 @@
                     <a href="?edit={{ photo.id }}" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold rounded-lg transition-colors">
                       Edit
                     </a>
-                    <form method="post" action="{% url 'staff_panel:website_gallery_delete' photo.id %}" class="inline" onsubmit="return confirm('Delete this gallery photo?');">
+                    <form method="post" action="{% url 'staff_panel:website_gallery_delete' photo.id %}" class="inline">
                       {% csrf_token %}
-                      <button type="submit" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg transition-colors">
+                      <button type="submit" data-confirm="Are you sure you want to delete this gallery item?" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg transition-colors cursor-pointer">
                         Delete
                       </button>
                     </form>
@@ -92,7 +101,7 @@
             {% empty %}
               <tr>
                 <td colspan="4" class="py-8 text-center text-slate-400 text-sm">
-                  No gallery photos uploaded yet. Use the form on the right to upload your first photo.
+                  No media uploaded yet. Use the form on the right to upload.
                 </td>
               </tr>
             {% endfor %}
@@ -101,11 +110,16 @@
       </div>
     </div>
 
-    <!-- Right: Upload / Edit Photo Form -->
-    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+    <!-- Right: Upload / Edit Media Form -->
+    <div
+      class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5"
+      x-data="galleryUploadForm"
+      data-initial-media-type="{{ form.media_type.value|default:'' }}"
+      data-initial-video-orientation="{{ form.video_orientation.value|default:'landscape' }}"
+    >
       <div class="border-b border-slate-100 pb-3">
         <h4 class="font-serif font-bold text-xl text-teal-950">
-          {% if edit_photo %}Edit Gallery Photo{% else %}Upload New Photo{% endif %}
+          {% if edit_photo %}Edit Gallery Item{% else %}Upload New Media{% endif %}
         </h4>
       </div>
 
@@ -125,9 +139,30 @@
         </div>
 
         <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Media Type</label>
+          {{ form.media_type }}
+          {% if form.media_type.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.media_type.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div x-show="isImage" x-cloak>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Image</label>
           {{ form.image }}
+          {% if edit_photo and edit_photo.image %}
+            <p class="text-[11px] text-slate-500 mt-1">Current: {{ edit_photo.image.name }}</p>
+          {% endif %}
           {% if form.image.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.image.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div x-show="isVideo" x-cloak class="space-y-4">
+          {{ form.video_orientation }}
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Video (MP4 or WebM)</label>
+            {{ form.video }}
+            {% if edit_photo and edit_photo.video %}
+              <p class="text-[11px] text-slate-500 mt-1">Current: {{ edit_photo.video.name }}</p>
+            {% endif %}
+            {% if form.video.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.video.errors.0 }}</p>{% endif %}
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4 items-center pt-1">
@@ -144,7 +179,7 @@
 
         <div class="pt-2">
           <button type="submit" class="w-full py-3 bg-teal-950 hover:bg-teal-900 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer">
-            {% if edit_photo %}Save Changes{% else %}Upload Photo{% endif %}
+            {% if edit_photo %}Save Changes{% else %}Upload Media{% endif %}
           </button>
         </div>
       </form>

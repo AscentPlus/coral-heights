@@ -1,7 +1,8 @@
 from functools import wraps
+
 from django.http import HttpResponseRedirect
-from django.urls import reverse
 from django.shortcuts import render
+from django.urls import reverse
 
 
 def has_panel_access(user):

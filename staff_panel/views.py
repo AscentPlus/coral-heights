@@ -658,20 +658,20 @@ def website_gallery(request):
             form = GalleryImageForm(request.POST, request.FILES)
             if form.is_valid():
                 form.save()
-                messages.success(request, "Gallery photo uploaded successfully.")
+                messages.success(request, "Gallery item uploaded successfully.")
                 return redirect('staff_panel:website_gallery')
             else:
-                messages.error(request, "Failed to upload photo. Please check errors below.")
+                messages.error(request, "Failed to upload gallery item. Please check errors below.")
         elif action == 'edit':
             photo_id = request.POST.get('photo_id')
             edit_photo = get_object_or_404(GalleryImage, id=photo_id)
             form = GalleryImageForm(request.POST, request.FILES, instance=edit_photo)
             if form.is_valid():
                 form.save()
-                messages.success(request, "Gallery photo updated successfully.")
+                messages.success(request, "Gallery item updated successfully.")
                 return redirect('staff_panel:website_gallery')
             else:
-                messages.error(request, "Failed to update photo. Please check errors below.")
+                messages.error(request, "Failed to update gallery item. Please check errors below.")
 
     home_count = GalleryImage.objects.filter(show_on_home=True).count()
     return render(request, 'staff_panel/website/gallery.html', {
@@ -688,7 +688,7 @@ def website_gallery_delete(request, pk):
     if request.method == 'POST':
         photo = get_object_or_404(GalleryImage, pk=pk)
         photo.delete()
-        messages.success(request, "Gallery photo deleted successfully.")
+        messages.success(request, "Gallery item deleted successfully.")
     return redirect('staff_panel:website_gallery')
 
 

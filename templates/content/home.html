@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-  <!-- Mobile-Only Fullscreen Portrait Intro Image (shown on initial load; click/tap to enter home page) -->
+  <!-- Mobile-Only Fullscreen Portrait Intro Video (shown on initial load; click/tap to enter home page) -->
   <div
     id="mobile-intro-overlay"
     x-data="mobileIntroVideo"
@@ -15,14 +15,29 @@
     aria-label="Tap anywhere to open Hotel Coral Heights home page"
     class="mobile-intro-overlay"
   >
-    <img
-      src="{% static 'images/mobile-intro.jpg' %}"
-      alt=""
+    <video
+      x-ref="video"
+      data-src="{% static 'video/mobile-intro.mp4' %}"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      disablepictureinpicture
+      disableremoteplayback
+      controlslist="nodownload noremoteplayback"
       aria-hidden="true"
-      loading="eager"
-      decoding="async"
-      class="mobile-intro-image"
-    />
+      tabindex="-1"
+      class="mobile-intro-video"
+    ></video>
+
+    <div class="mobile-intro-logo pointer-events-none" aria-hidden="true">
+      <img
+        src="{% static 'images/favicon.png' %}"
+        alt=""
+        class="mobile-intro-logo-img"
+      />
+    </div>
 
     <div class="mobile-intro-hint pointer-events-none" aria-hidden="true">
       <span class="mobile-intro-hint-pill">Tap anywhere to continue</span>
@@ -823,11 +838,11 @@
     </div>
   </section>
 
-  <!-- Photo Gallery Section (Admin-Controlled Featured Grid + View Full Gallery) -->
+  <!-- Gallery Section (Admin-Controlled Featured Grid + View Full Gallery) -->
   <section id="gallery" class="py-12 md:py-16 px-4 sm:px-6 lg:px-8 bg-watermark scroll-mt-20" x-data="galleryLightbox">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-8 md:mb-10 reveal">
-        <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-teal-950">Photo Gallery</h2>
+        <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-teal-950">Gallery</h2>
         <div class="w-16 h-0.5 bg-gold mx-auto mt-5"></div>
       </div>
 
@@ -837,17 +852,38 @@
             <button
               type="button"
               @click="openAt"
+              @contextmenu.prevent="noop"
               data-gallery-index="{{ forloop.counter0 }}"
-              data-gallery-src="{{ photo.image.url }}"
+              data-gallery-src="{{ photo.media_url }}"
+              data-gallery-type="{% if photo.is_video %}video{% else %}image{% endif %}"
               data-gallery-title="{{ photo.title|default:'' }}"
-              class="gallery-lightbox-item group relative overflow-hidden rounded-none focus:outline-none cursor-pointer {% if photo.is_portrait %}md:row-span-2{% endif %}"
+              class="gallery-lightbox-item group relative overflow-hidden rounded-none focus:outline-none cursor-pointer select-none {% if photo.is_portrait %}md:row-span-2{% endif %}"
             >
-              <img
-                src="{{ photo.image.url }}"
-                alt="{{ photo.title|default:'Hotel Coral Heights Gallery' }}"
-                class="w-full h-auto md:h-full object-cover rounded-none group-hover:scale-[1.03] transition-transform duration-500"
-                loading="lazy"
-              />
+              {% if photo.is_video %}
+                <video
+                  src="{{ photo.video.url }}#t=0.1"
+                  muted
+                  playsinline
+                  preload="metadata"
+                  disablepictureinpicture
+                  disableremoteplayback
+                  controlslist="nodownload noremoteplayback"
+                  class="w-full h-auto md:h-full object-cover rounded-none group-hover:scale-[1.03] transition-transform duration-500 {% if photo.is_portrait %}aspect-[9/16] md:aspect-auto{% else %}aspect-video md:aspect-auto{% endif %}"
+                ></video>
+                <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors" aria-hidden="true">
+                  <span class="w-12 h-12 rounded-full bg-black/60 border border-white/40 text-white flex items-center justify-center backdrop-blur-xs">
+                    <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </span>
+                </span>
+              {% elif photo.image %}
+                <img
+                  src="{{ photo.image.url }}"
+                  alt="{{ photo.title|default:'Hotel Coral Heights Gallery' }}"
+                  draggable="false"
+                  class="w-full h-auto md:h-full object-cover rounded-none group-hover:scale-[1.03] transition-transform duration-500"
+                  loading="lazy"
+                />
+              {% endif %}
             </button>
           {% endfor %}
         </div>

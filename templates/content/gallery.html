@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Photo Gallery — Hotel Coral Heights, Ambalapuzha{% endblock %}
+{% block title %}Gallery — Hotel Coral Heights, Ambalapuzha{% endblock %}
 {% block meta_description %}
 <meta name="description" content="Explore photos of Hotel Coral Heights in Ambalapuzha, Alappuzha — heritage architecture, spacious rooms, dining, and serene surroundings." />
 {% endblock %}
@@ -13,7 +13,7 @@
 
     <!-- Page Header -->
     <div class="text-center max-w-2xl mx-auto mb-10 md:mb-12">
-      <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-teal-950 font-bold">Photo Gallery</h1>
+      <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-teal-950 font-bold">Gallery</h1>
       <div class="w-16 h-0.5 bg-gold mx-auto mt-4"></div>
     </div>
 
@@ -24,17 +24,38 @@
           <button
             type="button"
             @click="openAt"
+            @contextmenu.prevent="noop"
             data-gallery-index="{{ forloop.counter0 }}"
-            data-gallery-src="{{ photo.image.url }}"
+            data-gallery-src="{{ photo.media_url }}"
+            data-gallery-type="{% if photo.is_video %}video{% else %}image{% endif %}"
             data-gallery-title="{{ photo.title|default:'' }}"
-            class="gallery-lightbox-item group block w-full break-inside-avoid overflow-hidden rounded-none focus:outline-none cursor-pointer text-left"
+            class="gallery-lightbox-item group relative block w-full break-inside-avoid overflow-hidden rounded-none focus:outline-none cursor-pointer text-left select-none"
           >
-            <img
-              src="{{ photo.image.url }}"
-              alt="{{ photo.title|default:'Hotel Coral Heights' }}"
-              class="w-full h-auto block object-cover rounded-none group-hover:scale-[1.02] transition-transform duration-500"
-              loading="lazy"
-            />
+            {% if photo.is_video %}
+              <video
+                src="{{ photo.video.url }}#t=0.1"
+                muted
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                disableremoteplayback
+                controlslist="nodownload noremoteplayback"
+                class="w-full h-auto block object-cover rounded-none group-hover:scale-[1.02] transition-transform duration-500 {% if photo.is_portrait %}aspect-[9/16]{% else %}aspect-video{% endif %}"
+              ></video>
+              <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors" aria-hidden="true">
+                <span class="w-12 h-12 rounded-full bg-black/60 border border-white/40 text-white flex items-center justify-center backdrop-blur-xs">
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </span>
+            {% elif photo.image %}
+              <img
+                src="{{ photo.image.url }}"
+                alt="{{ photo.title|default:'Hotel Coral Heights' }}"
+                draggable="false"
+                class="w-full h-auto block object-cover rounded-none group-hover:scale-[1.02] transition-transform duration-500"
+                loading="lazy"
+              />
+            {% endif %}
           </button>
         {% endfor %}
       </div>

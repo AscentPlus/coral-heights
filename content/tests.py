@@ -306,7 +306,7 @@ class GalleryFeatureTestCase(TestCase):
 
         # Form should reject an 8th show_on_home=True image
         form = GalleryImageForm(
-            data={'title': 'Overflow', 'show_on_home': True, 'display_order': 9},
+            data={'title': 'Overflow', 'media_type': 'image', 'show_on_home': True, 'display_order': 9},
             files={'image': self._make_image('gal_9.jpg')},
         )
         self.assertFalse(form.is_valid())
@@ -335,6 +335,53 @@ class GalleryFeatureTestCase(TestCase):
         self.assertTrue(os.path.exists(extra_path))
         extra.delete()
         self.assertFalse(os.path.exists(extra_path))
+
+    def test_gallery_video_landscape_and_portrait(self):
+        import os
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from content.models import GalleryImage
+        from staff_panel.forms import GalleryImageForm
+
+        # Video upload requires a video file when media_type='video'
+        bad_form = GalleryImageForm(
+            data={'title': 'Missing Video', 'media_type': 'video', 'video_orientation': 'landscape', 'display_order': 1},
+        )
+        self.assertFalse(bad_form.is_valid())
+        self.assertIn('video', bad_form.errors)
+
+        landscape_form = GalleryImageForm(
+            data={'title': 'Lobby Tour', 'media_type': 'video', 'video_orientation': 'landscape', 'show_on_home': True, 'display_order': 1},
+            files={'video': SimpleUploadedFile('lobby.mp4', b'fake-mp4-data', content_type='video/mp4')},
+        )
+        self.assertTrue(landscape_form.is_valid(), landscape_form.errors)
+        landscape_item = landscape_form.save()
+
+        portrait_form = GalleryImageForm(
+            data={'title': 'Suite Reel', 'media_type': 'video', 'video_orientation': 'portrait', 'show_on_home': True, 'display_order': 2},
+            files={'video': SimpleUploadedFile('suite.mp4', b'fake-mp4-data', content_type='video/mp4')},
+        )
+        self.assertTrue(portrait_form.is_valid(), portrait_form.errors)
+        portrait_item = portrait_form.save()
+
+        self.assertTrue(landscape_item.is_video)
+        self.assertFalse(landscape_item.is_portrait)
+        self.assertTrue(portrait_item.is_video)
+        self.assertTrue(portrait_item.is_portrait)
+
+        home_html = self.client.get('/').content.decode()
+        self.assertIn('data-gallery-type="video"', home_html)
+        self.assertIn('md:row-span-2', home_html)
+
+        gal_html = self.client.get('/gallery/').content.decode()
+        self.assertIn('aspect-video', gal_html)
+        self.assertIn('aspect-[9/16]', gal_html)
+
+        # Deleting a video item removes its video file from disk
+        video_path = portrait_item.video.path
+        self.assertTrue(os.path.exists(video_path))
+        portrait_item.delete()
+        self.assertFalse(os.path.exists(video_path))
+        landscape_item.delete()
 
 
 
