@@ -107,6 +107,7 @@ class StaffCreateForm(forms.Form):
 # --- Website Content Management Forms ---
 from django.utils.text import slugify
 from content.models import RoomType, Facility, Attraction, ContactInformation, GalleryImage, HOME_GALLERY_MAX
+from content.video_utils import detect_video_orientation
 
 input_style = "w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 bg-white"
 textarea_style = "w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 bg-white"
@@ -264,6 +265,10 @@ class GalleryImageForm(forms.ModelForm):
         instance = super().save(commit=False)
         if instance.media_type == 'video':
             instance.image = None
+            video_file = self.cleaned_data.get('video') or instance.video
+            detected = detect_video_orientation(video_file)
+            if detected:
+                instance.video_orientation = detected
         else:
             instance.video = None
         if commit:
