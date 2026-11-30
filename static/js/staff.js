@@ -110,7 +110,20 @@ document.addEventListener('DOMContentLoaded', function () {
   // Login form keyboard handling (CSP-safe external script)
   var usernameInput = document.getElementById('id_username');
   var passwordInput = document.getElementById('id_password');
+  var togglePasswordBtn = document.getElementById('togglePasswordVisibility');
+  var eyeIconOpen = document.getElementById('eyeIconOpen');
+  var eyeIconClosed = document.getElementById('eyeIconClosed');
   var loginForm = usernameInput ? usernameInput.closest('form') : null;
+
+  if (togglePasswordBtn && passwordInput) {
+    togglePasswordBtn.addEventListener('click', function () {
+      var isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      if (eyeIconOpen) eyeIconOpen.classList.toggle('hidden', isHidden);
+      if (eyeIconClosed) eyeIconClosed.classList.toggle('hidden', !isHidden);
+    });
+  }
 
   if (usernameInput && passwordInput) {
     function handleUsernameEnter(e) {

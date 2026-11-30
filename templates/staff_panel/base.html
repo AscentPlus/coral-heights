@@ -12,7 +12,7 @@
 
   <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
-  <script defer src="{% static 'js/staff.js' %}?v=4"></script>
+  <script defer src="{% static 'js/staff.js' %}?v=5"></script>
   <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
   <style>
     :root {
@@ -148,7 +148,7 @@
 
           <form method="POST" action="{% url 'staff_panel:logout' %}" class="inline">
             {% csrf_token %}
-            <button type="submit" class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl border border-rose-200/80 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <button type="submit" data-confirm="Are you sure you want to log out?" class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl border border-rose-200/80 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
               <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
               <span class="hidden sm:inline">Logout</span>
             </button>
@@ -189,7 +189,7 @@
           </svg>
         </div>
         <div>
-          <h3 class="font-serif font-bold text-lg text-slate-900">Confirmation Required</h3>
+          <h3 class="font-serif font-bold text-lg text-slate-900">Confirm Logout</h3>
           <p class="text-slate-600 text-sm mt-1 leading-relaxed" id="confirmModalMessage"></p>
         </div>
       </div>

@@ -30,23 +30,28 @@
       </div>
     </div>
 
-    <!-- Address & Landmark Card -->
-    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-teal-900/10 shadow-sm mb-12 space-y-4">
+    <!-- Address, Landmark, Parking & Pet Policy Card -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-teal-900/10 shadow-sm mb-12 space-y-5">
       <h2 class="font-serif text-2xl text-teal-950 font-bold">Property Address</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-        <div class="space-y-2 text-gray-700">
-          <p class="font-semibold text-gray-900 text-base">Hotel Coral Heights</p>
-          <p>{{ contact_info.address_line_1|default:"NH 66, Near Ambalapuzha Railway Station" }}</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm items-stretch">
+        <div class="space-y-1.5 text-gray-700 flex flex-col justify-center">
+          <p class="font-semibold text-gray-900 text-base">{{ contact_info.address_line_1|default:"Hotel Coral Heights" }}</p>
           <p>{{ contact_info.address_line_2|default:"Ambalapuzha, Alappuzha District" }}</p>
           <p>{{ contact_info.address_line_3|default:"Kerala, PIN 688561" }}</p>
         </div>
         <div class="bg-cream rounded-xl p-5 border border-teal-900/5 space-y-2">
-          <span class="text-xs font-bold text-teal-900 uppercase tracking-wider block">Landmark &amp; Parking Note</span>
+          <span class="text-xs font-bold text-teal-900 uppercase tracking-wider block">Landmark</span>
           <p class="text-xs text-gray-600 leading-relaxed">
             {{ hotel_info.address_note|default:"Located directly on NH 66, just minutes from the Ambalapuzha Railway Station and Bus Stand." }}
           </p>
-          <p class="text-xs text-gray-600 leading-relaxed pt-1">
+        </div>
+        <div class="bg-cream rounded-xl p-5 border border-teal-900/5 space-y-2">
+          <span class="text-xs font-bold text-teal-900 uppercase tracking-wider block">Parking &amp; Pet Policy</span>
+          <p class="text-xs text-gray-600 leading-relaxed">
             <span class="font-bold text-teal-950">Parking:</span> {{ hotel_info.parking_info|default:"Ample free parking available on-site for guest cars and coaches." }}
+          </p>
+          <p class="text-xs text-gray-600 leading-relaxed">
+            <span class="font-bold text-teal-950">Pet Policy:</span> {{ hotel_info.pet_policy|default:"Pets are not permitted on the property." }}
           </p>
         </div>
       </div>

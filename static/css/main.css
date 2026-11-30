@@ -832,5 +832,51 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
 }
 
+/* ── Staff Login Input Icons & Password Toggle ────────────── */
+.login-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  color: #94a3b8;
+}
+
+.login-input,
+.login-input-password {
+  padding-left: 2.5rem !important;
+}
+
+.login-input-password {
+  padding-right: 2.5rem !important;
+}
+
+.login-eye-btn {
+  position: absolute;
+  right: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.login-eye-btn:hover {
+  color: #475569;
+}
+
 
 
