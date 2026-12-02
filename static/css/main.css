@@ -500,7 +500,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 /* ── Section Background Images (CSP Compliant) ────────────── */
 .heritage-bg {
-  background-image: url('https://images.unsplash.com/photo-1544644181-1484b3fdfc62?w=1920&q=85&auto=format&fit=crop');
+  background-image: url('../images/parallax_1.jpg');
 }
 .restaurant-bg {
   background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1920&q=85&auto=format&fit=crop');
