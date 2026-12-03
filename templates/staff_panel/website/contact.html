@@ -115,6 +115,12 @@
               {{ form.instagram_url }}
               {% if form.instagram_url.errors %}<p class="text-xs text-rose-600 font-semibold mt-1">{{ form.instagram_url.errors.0 }}</p>{% endif %}
             </div>
+
+            <div class="sm:col-span-2">
+              <label for="{{ form.youtube_url.id_for_label }}" class="block text-xs font-bold text-slate-700 uppercase mb-1">YouTube Channel URL</label>
+              {{ form.youtube_url }}
+              {% if form.youtube_url.errors %}<p class="text-xs text-rose-600 font-semibold mt-1">{{ form.youtube_url.errors.0 }}</p>{% endif %}
+            </div>
           </div>
         </div>
 

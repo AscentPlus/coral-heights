@@ -11,4 +11,6 @@ urlpatterns = [
     path('events/', views.events_view, name='events'),
     path('location/', views.location_view, name='location'),
     path('sitemap.xml', views.sitemap_view, name='sitemap'),
+    path('robots.txt', views.robots_txt_view, name='robots_txt'),
+    path('llms.txt', views.llms_txt_view, name='llms_txt'),
 ]

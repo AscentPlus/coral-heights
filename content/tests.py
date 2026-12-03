@@ -170,6 +170,38 @@ class ShareableDetailPagesTestCase(TestCase):
         self.assertIn('/dining/', content)
         self.assertIn('/location/', content)
 
+    def test_robots_txt(self):
+        response = self.client.get('/robots.txt')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/plain; charset=utf-8')
+        content = response.content.decode()
+        self.assertIn('User-agent: *', content)
+        self.assertIn('Allow: /', content)
+        self.assertIn('Disallow: /admin/', content)
+        self.assertIn('Disallow: /staff/', content)
+        self.assertIn('Disallow: /bookings/', content)
+        self.assertIn('Sitemap: http://testserver/sitemap.xml', content)
+
+    def test_llms_txt(self):
+        response = self.client.get('/llms.txt')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/plain; charset=utf-8')
+        content = response.content.decode()
+        self.assertIn('# Hotel Coral Heights', content)
+        self.assertIn('/rooms/deluxe-heritage-room/', content)
+        self.assertIn('/dining/', content)
+
+    def test_home_seo_tags_and_youtube_link(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn('property="og:title"', content)
+        self.assertIn('property="og:image"', content)
+        self.assertIn('name="twitter:card"', content)
+        self.assertIn('https://www.youtube.com/channel/UC3ImXmsMO5f2UoRy7Au3sTw', content)
+        self.assertIn('aria-label="Hotel Coral Heights Home"', content)
+        self.assertIn('alt="Hotel Coral Heights"', content)
+
 
 class UnusedImageCleanupTestCase(TestCase):
     """Tests that replaced, cleared, or deleted model images are removed from disk."""

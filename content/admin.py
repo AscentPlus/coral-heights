@@ -60,7 +60,7 @@ class ContactInformationAdmin(admin.ModelAdmin):
             'fields': ('email', 'address_line_1', 'address_line_2', 'address_line_3')
         }),
         ('Social Media Profiles', {
-            'fields': ('facebook_url', 'instagram_url')
+            'fields': ('facebook_url', 'instagram_url', 'youtube_url')
         }),
     )
 

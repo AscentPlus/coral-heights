@@ -128,3 +128,44 @@ def sitemap_view(request):
     xml.append('</urlset>')
 
     return HttpResponse('\n'.join(xml), content_type='application/xml')
+
+
+def robots_txt_view(request):
+    sitemap_url = request.build_absolute_uri(reverse('content:sitemap'))
+    lines = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin/',
+        'Disallow: /staff/',
+        'Disallow: /chat/',
+        'Disallow: /enquiries/',
+        'Disallow: /availability/',
+        'Disallow: /bookings/',
+        '',
+        f'Sitemap: {sitemap_url}',
+    ]
+    return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain; charset=utf-8')
+
+
+def llms_txt_view(request):
+    base_url = request.build_absolute_uri('/')[:-1]
+    room_types = RoomType.objects.all()
+    lines = [
+        '# Hotel Coral Heights',
+        '',
+        '> Boutique 4-star heritage hotel in Ambalapuzha, Alappuzha, Kerala, near Sree Krishna Swamy Temple and Kerala backwaters.',
+        '',
+        '## Key Pages',
+        f"- [Home]({base_url}{reverse('content:home')}): Overview, rooms, facilities, events, and gallery",
+        f"- [Book a Stay]({base_url}{reverse('bookings:booking_page')}): Check room availability and reserve online",
+        f"- [Restaurant & Dining]({base_url}{reverse('content:dining')}): The Pepper Tree Restaurant and menu",
+        f"- [Gallery]({base_url}{reverse('content:gallery')}): Photos and videos of rooms, dining, and property",
+        f"- [Location & Directions]({base_url}{reverse('content:location')}): How to reach us and nearby attractions",
+    ]
+    if room_types.exists():
+        lines.extend(['', '## Rooms & Suites'])
+        for rt in room_types:
+            lines.append(
+                f"- [{rt.name}]({base_url}{reverse('content:room_detail', kwargs={'slug': rt.slug})}): {rt.short_description}"
+            )
+    return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain; charset=utf-8')

@@ -266,6 +266,8 @@ class ContactInformation(models.Model):
         default='https://www.facebook.com/CoralHeightsAmbalapuzha', blank=True, help_text="Facebook page URL")
     instagram_url = models.URLField(
         default='https://www.instagram.com/hotel_coralheights/', blank=True, help_text="Instagram page URL")
+    youtube_url = models.URLField(
+        default='https://www.youtube.com/channel/UC3ImXmsMO5f2UoRy7Au3sTw', blank=True, help_text="YouTube channel URL")
     address_line_1 = models.CharField(
         max_length=200, default='Hotel Coral Heights')
     address_line_2 = models.CharField(

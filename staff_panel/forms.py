@@ -185,7 +185,7 @@ class ContactInformationForm(forms.ModelForm):
         model = ContactInformation
         fields = [
             'primary_phone', 'landline_1', 'landline_2', 'whatsapp_number',
-            'email', 'facebook_url', 'instagram_url',
+            'email', 'facebook_url', 'instagram_url', 'youtube_url',
             'address_line_1', 'address_line_2', 'address_line_3'
         ]
         widgets = {
@@ -196,6 +196,7 @@ class ContactInformationForm(forms.ModelForm):
             'email': forms.EmailInput(attrs={'class': input_style}),
             'facebook_url': forms.URLInput(attrs={'class': input_style}),
             'instagram_url': forms.URLInput(attrs={'class': input_style}),
+            'youtube_url': forms.URLInput(attrs={'class': input_style}),
             'address_line_1': forms.TextInput(attrs={'class': input_style}),
             'address_line_2': forms.TextInput(attrs={'class': input_style}),
             'address_line_3': forms.TextInput(attrs={'class': input_style}),
