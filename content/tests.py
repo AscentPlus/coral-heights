@@ -42,7 +42,7 @@ class HomePageHeroVideoTestCase(TestCase):
         """The video element references a poster image."""
         response = self.client.get('/')
         content = response.content.decode()
-        self.assertIn('hero-poster.jpg', content)
+        self.assertIn('hero-poster.webp', content)
 
     def test_hero_section_uses_alpine_component(self):
         """The hero section uses the heroVideo Alpine component."""

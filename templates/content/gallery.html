@@ -25,6 +25,7 @@
             type="button"
             @click="openAt"
             @contextmenu.prevent="noop"
+            aria-label="{% if photo.is_video %}Play video: {% else %}View photo: {% endif %}{{ photo.title|default:'Hotel Coral Heights Gallery' }}"
             data-gallery-index="{{ forloop.counter0 }}"
             data-gallery-src="{{ photo.media_url }}"
             data-gallery-type="{% if photo.is_video %}video{% else %}image{% endif %}"

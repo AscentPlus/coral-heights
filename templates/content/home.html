@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_head %}
+  <link rel="preload" as="image" href="{% static 'images/hero-poster.webp' %}" fetchpriority="high">
+{% endblock %}
+
 {% block content %}
   <!-- Mobile-Only Fullscreen Portrait Intro Video (shown on initial load; click/tap to enter home page) -->
   <div
@@ -54,7 +58,7 @@
 
     <video x-ref="video" class="hero-video w-full h-full object-cover"
            autoplay muted loop playsinline preload="auto"
-           poster="{% static 'images/hero-poster.jpg' %}"
+           poster="{% static 'images/hero-poster.webp' %}"
            disablepictureinpicture disableremoteplayback
            controlslist="nodownload noremoteplayback"
            aria-hidden="true" tabindex="-1">
@@ -270,28 +274,28 @@
     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-teal-900/10 shadow-sm">
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-gray-100">
         <div class="pt-3 md:pt-0">
-          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Check-in</span>
+          <span class="text-xs font-bold text-gray-600 uppercase tracking-wider block">Check-in</span>
           <span class="font-serif font-bold text-base text-teal-950 mt-1 block">{{ hotel_info.check_in_time|default:"12:00 PM" }}</span>
         </div>
         <div class="pt-3 md:pt-0">
-          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Check-out</span>
+          <span class="text-xs font-bold text-gray-600 uppercase tracking-wider block">Check-out</span>
           <span class="font-serif font-bold text-base text-teal-950 mt-1 block">{{ hotel_info.check_out_time|default:"11:00 AM" }}</span>
         </div>
         <div class="pt-3 md:pt-0">
-          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Parking</span>
+          <span class="text-xs font-bold text-gray-600 uppercase tracking-wider block">Parking</span>
           <span class="font-serif font-bold text-base text-teal-950 mt-1 block">{{ hotel_info.parking_info|default:"Free on-site" }}</span>
         </div>
         <div class="pt-3 md:pt-0">
-          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Accessibility</span>
+          <span class="text-xs font-bold text-gray-600 uppercase tracking-wider block">Accessibility</span>
           <span class="font-serif font-bold text-base text-teal-950 mt-1 block">Elevator &amp; Ramps</span>
         </div>
         <div class="pt-3 md:pt-0">
-          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Cancellation</span>
+          <span class="text-xs font-bold text-gray-600 uppercase tracking-wider block">Cancellation</span>
           <span class="font-serif font-bold text-base text-teal-950 mt-1 block">Free up to 24h</span>
         </div>
         <div class="pt-3 md:pt-0">
-          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Location</span>
-          <a href="{% url 'content:location' %}" class="font-serif font-bold text-base text-gold hover:underline mt-1 block">View Map &rarr;</a>
+          <span class="text-xs font-bold text-gray-600 uppercase tracking-wider block">Location</span>
+          <a href="{% url 'content:location' %}" class="font-serif font-bold text-base text-teal-800 hover:underline mt-1 block">View Map &rarr;</a>
         </div>
       </div>
     </div>
@@ -462,8 +466,6 @@
   <section
     id="restaurant"
     class="relative py-16 md:py-24 flex items-center justify-center overflow-hidden parallax-fixed restaurant-bg scroll-mt-20"
-    role="img"
-    aria-label="Kerala cuisine with traditional spices and coconut — Coral Heights restaurant"
   >
     <div class="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-950/70 to-teal-950/90"></div>
 
@@ -853,6 +855,7 @@
               type="button"
               @click="openAt"
               @contextmenu.prevent="noop"
+              aria-label="{% if photo.is_video %}Play video: {% else %}View photo: {% endif %}{{ photo.title|default:'Hotel Coral Heights Gallery' }}"
               data-gallery-index="{{ forloop.counter0 }}"
               data-gallery-src="{{ photo.media_url }}"
               data-gallery-type="{% if photo.is_video %}video{% else %}image{% endif %}"

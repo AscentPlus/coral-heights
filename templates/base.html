@@ -39,6 +39,11 @@
   <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
   <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}">
 
+  <!-- Preload primary self-hosted fonts so they download in parallel with CSS -->
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/inter-latin.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/dm-serif-display-latin.woff2' %}" crossorigin>
+  {% block extra_head %}{% endblock %}
+
   <!-- Compiled Tailwind CSS -->
   <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
   <!-- Custom styles + self-hosted font declarations -->
@@ -63,7 +68,7 @@
     <div class="nav-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="nav-notch flex items-center justify-between h-16 lg:h-20">        
         <a href="/" class="nav-brand flex items-center transition-colors">
-          <img src="{% static 'images/logo.png' %}" alt="Hotel Coral Heights Logo" class="h-10 w-auto object-contain" />
+          <img src="{% static 'images/logo.webp' %}" alt="Hotel Coral Heights Logo" class="h-10 w-auto object-contain" />
         </a>
 
         <div class="hidden lg:flex items-center gap-8">
@@ -139,7 +144,7 @@
         <!-- Column 1: About -->
         <div class="lg:col-span-2 lg:pr-12">
           <div class="mb-4">
-            <img src="{% static 'images/logo.png' %}" alt="Hotel Coral Heights Logo" class="h-14 w-auto object-contain logo-white" />
+            <img src="{% static 'images/logo.webp' %}" alt="Hotel Coral Heights Logo" class="h-14 w-auto object-contain logo-white" />
           </div>
           <p class="text-white/70 text-sm leading-relaxed mb-6">
             A boutique heritage hotel in Ambalapuzha, Alappuzha — where Kerala's timeless traditions meet modern luxury.
@@ -166,7 +171,7 @@
 
         <!-- Column 2: Explore -->
         <div>
-          <h4 class="font-semibold text-sm uppercase tracking-widest text-white/80 mb-6">Explore</h4>
+          <h2 class="font-semibold text-sm uppercase tracking-widest text-white/80 mb-6">Explore</h2>
           <ul class="space-y-3 text-sm">
             <li><a href="{% url 'content:home' %}" class="text-white/70 hover:text-gold transition-colors">Home</a></li>
             <li><a href="{% url 'content:home' %}#rooms" class="text-white/70 hover:text-gold transition-colors">Rooms &amp; Suites</a></li>
@@ -179,7 +184,7 @@
 
         <!-- Column 3: Contact -->
         <div>
-          <h4 class="font-semibold text-sm uppercase tracking-widest text-white/80 mb-6">Contact</h4>
+          <h2 class="font-semibold text-sm uppercase tracking-widest text-white/80 mb-6">Contact</h2>
           <address class="not-italic text-sm text-white/70 space-y-3">
             <p>
               <svg class="w-4 h-4 inline-block mr-2 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
