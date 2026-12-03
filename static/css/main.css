@@ -869,5 +869,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: #475569;
 }
 
+.map-embed-frame {
+  height: 420px;
+  min-height: 40vh;
+}
+
 
 

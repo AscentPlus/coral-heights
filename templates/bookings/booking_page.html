@@ -430,24 +430,19 @@
         <!-- Right Column: Reservation Summary Card -->
         <aside class="lg:col-span-5 sticky top-24 space-y-4">
           <div class="bg-white rounded-xl shadow-md border border-gray-200/90 overflow-hidden">
-            {% if selected_room %}
-              <div class="relative aspect-[16/10] overflow-hidden bg-teal-950 max-h-48">
-                <img
-                  src="{{ selected_room.display_image_url }}"
-                  alt="{{ selected_room.name }} — Hotel Coral Heights"
-                  class="w-full h-full object-cover"/>
-                <span class="absolute top-3 right-3 bg-teal-900/90 text-gold text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm shadow border border-gold/30">
-                  ₹{{ price_per_night }}/night
-                </span>
-              </div>
-            {% endif %}
-
             <div class="p-5 space-y-4">
-              <div>
-                <span class="text-[10px] font-bold text-gold uppercase tracking-wider block">Reservation Summary</span>
-                <h3 class="font-serif text-xl sm:text-2xl text-teal-950 font-bold mt-0.5">
-                  {{ selected_room.name|default:"Hotel Coral Heights" }}
-                </h3>                
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold text-gold uppercase tracking-wider block">Reservation Summary</span>
+                  <h3 class="font-serif text-xl sm:text-2xl text-teal-950 font-bold mt-0.5">
+                    {{ selected_room.name|default:"Hotel Coral Heights" }}
+                  </h3>                
+                </div>
+                {% if selected_room %}
+                  <span class="flex-shrink-0 bg-teal-900 text-gold text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm border border-gold/30">
+                    ₹{{ price_per_night }}/night
+                  </span>
+                {% endif %}
               </div>
 
               <!-- Reservation Details Box -->

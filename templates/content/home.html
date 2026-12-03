@@ -241,7 +241,7 @@
           <div class="mt-4 bg-white rounded-2xl p-5 sm:p-6 border border-gold/30 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
               <span class="text-[10px] font-bold text-gold uppercase tracking-widest block">Available Room</span>
-              <h3 class="font-serif text-xl sm:text-2xl text-teal-950 font-bold mt-0.5" x-text="selectedRoomName">Available Room</h3>
+              <h2 class="font-serif text-xl sm:text-2xl text-teal-950 font-bold mt-0.5" x-text="selectedRoomName">Available Room</h2>
               <p class="text-gray-600 text-xs sm:text-sm mt-1">
                 <span x-text="checkinText"></span> to <span x-text="checkoutText"></span>
                 · <span x-text="adults"></span> adult<span x-show="hasMultipleAdults">s</span><span x-show="hasChildren">, <span x-text="children"></span> child<span x-show="hasMultipleChildren">ren</span></span>
@@ -322,10 +322,10 @@
           Where Kerala Heritage<br class="hidden sm:inline" /> Meets Modern Comfort
         </h2>
         <p class="text-gray-700 text-sm sm:text-base leading-relaxed text-justify">
-          Nestled in the cultural heart of Ambalapuzha, Alappuzha, Hotel Coral Heights blends timeless Kerala hospitality with thoughtfully appointed modern luxury. Steps away from the revered Sree Krishna Temple and minutes from the tranquil backwaters, every stay is crafted for warmth, safety, and serenity.
+          Welcome to Hotel Coral Heights, where Kerala traditions meet modern luxury. Rooted in authentic charm, we design every stay to be rich, relaxing, and truly unforgettable.
         </p>
         <p class="text-gray-700 text-sm sm:text-base leading-relaxed text-justify">
-          Whether you are visiting for a family pilgrimage, a relaxing backwater escape, or a grand celebration, enjoy spacious rooms, authentic coastal dining at The Pepper Tree, and attentive service around the clock.
+          Our deep respect for cultural values and commitment to impeccable service set us apart. For travelers visiting from around the world, this dedication makes Hotel Coral Heights a preferred destination for comfort and warm hospitality.
         </p>
       </div>
     </div>
@@ -422,12 +422,12 @@
   <section class="relative py-16 md:py-20 overflow-hidden parallax-fixed heritage-bg">
     <div class="absolute inset-0 bg-gradient-to-r from-teal-950/90 via-teal-950/75 to-teal-950/90"></div>
     <div class="relative z-10 max-w-4xl mx-auto px-4 text-center reveal">
-      <p class="text-gold font-sans text-xs md:text-sm tracking-[.3em] uppercase mb-4">Timeless Heritage · Unmatched Comfort</p>
+      <p class="text-gold font-sans text-xs md:text-sm tracking-[.3em] uppercase mb-4">In the Heart of Ambalapuzha</p>
       <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl text-white leading-tight mb-6">
-        "Experience the Soul of Kerala’s Hospitality in Ambalapuzha"
+        "Wake to Temple Bells, Wander the Backwaters"
       </h2>      
       <p class="text-white/80 text-sm md:text-base leading-relaxed max-w-2xl mx-auto mb-8">
-        Located steps away from the historic Sree Krishna Temple and minutes from the serene backwater docks of Alleppey.
+        Visit Ambalapuzha Sree Krishna Swamy Temple, glide through the backwaters of Alleppey, and the green paddy fields of Kuttanad.
       </p>
       <a href="#availability" class="btn-gold inline-flex items-center gap-2 px-8 py-3.5 bg-gold text-teal-950 font-bold rounded-lg tracking-wide hover:bg-gold-light transition-all">
         Book your Room
@@ -474,8 +474,7 @@
       <p class="text-gold text-sm font-semibold tracking-[.2em] uppercase mb-4">Dine With Us</p>
       <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-6 leading-snug">Heights of<br/>Real Taste.</h2>      
       <p class="text-white/80 leading-relaxed mb-10 text-base md:text-lg">
-        We cook food that melts your heart — a variety of global and authentic Kerala cuisines served with warmth.
-        From traditional sadya to continental favourites, every dish is crafted with fresh local ingredients and generations of culinary heritage.
+        We serve heart warming food crafted with fresh traditional ingredients and generations of culinary heritage. From authentic sadya to popular continental dishes, our menu blends South Indian, North Indian & Chinese Cuisine with genuine warmth.
       </p>
       <a href="{% url 'content:dining' %}" class="btn-gold inline-flex items-center gap-2 px-8 py-3.5 bg-gold text-teal-950 font-bold rounded-lg tracking-wide hover:bg-gold-light transition-all shadow-md">
         Explore Menu &amp; Dining
@@ -902,7 +901,7 @@
           href="{% url 'content:gallery' %}"
           class="btn-gold inline-flex items-center justify-center px-8 py-3.5 bg-gold text-teal-950 text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-gold-light transition-all shadow-sm rounded-none"
         >
-          View More
+          View Full Gallery
         </a>
       </div>
     </div>
@@ -915,8 +914,7 @@
     <div class="w-full border-y border-stone-200/80">
       <iframe
         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3936.4342405215953!2d76.35619257361628!3d9.383230483346427!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b089bf6a11875b7%3A0x9e8dd3cbc7a0f8f5!2sHotel%20Coral%20Heights%2C%20Ambalapuzha.!5e0!3m2!1sen!2sin!4v1788503592150!5m2!1sen!2sin"
-        class="w-full block border-0 m-0 p-0"
-        style="height: 420px; min-height: 40vh;"
+        class="w-full block border-0 m-0 p-0 map-embed-frame"
         allowfullscreen=""
         loading="lazy"
         referrerpolicy="strict-origin-when-cross-origin"

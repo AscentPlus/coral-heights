@@ -16,7 +16,7 @@
       <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
     </svg>
     <!-- Close Icon when open -->
-    <svg x-show="isOpen" x-cloak class="w-6 h-6 text-teal-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display: none;">
+    <svg x-show="isOpen" x-cloak class="w-6 h-6 text-teal-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
     </svg>
   </button>
@@ -28,8 +28,8 @@
     aria-label="Hotel Assistant"
     aria-modal="true"
     x-show="isOpen"
+    x-cloak
     class="fixed inset-x-0 bottom-0 z-[60] flex flex-col bg-white shadow-2xl border border-teal-900/10 overflow-hidden transition-all duration-300 rounded-t-2xl sm:rounded-2xl sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[340px] max-h-[80vh] h-[470px]"
-    style="display: none;"
   >
     <!-- Header: Deep Teal Palette with Robot Avatar & Name -->
     <div class="bg-gradient-to-r from-teal-950 via-teal-900 to-teal-950 text-white px-4 py-3 border-b border-teal-900/60 flex items-center justify-between flex-shrink-0 shadow-sm">
