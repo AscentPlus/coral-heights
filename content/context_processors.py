@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .models import ContactInformation
 
 
@@ -11,4 +13,11 @@ def contact_info(request):
         info = ContactInformation.objects.create()
     return {
         'contact_info': info
+    }
+
+
+def asset_cdn(request):
+    """Expose the optional external Object Storage / CDN base URL to templates."""
+    return {
+        'ASSET_CDN_URL': getattr(settings, 'ASSET_CDN_URL', ''),
     }

@@ -17,7 +17,7 @@
   >
     <video
       x-ref="video"
-      data-src="{% static 'video/mobile-intro.mp4' %}"
+      data-src="{% if ASSET_CDN_URL %}{{ ASSET_CDN_URL }}/video/mobile-intro.mp4{% else %}{% static 'video/mobile-intro.mp4' %}{% endif %}"
       autoplay
       muted
       loop
@@ -58,7 +58,7 @@
            disablepictureinpicture disableremoteplayback
            controlslist="nodownload noremoteplayback"
            aria-hidden="true" tabindex="-1">
-      <source src="{% static 'video/hero.mp4' %}" type="video/mp4">
+      <source src="{% if ASSET_CDN_URL %}{{ ASSET_CDN_URL }}/video/hero.mp4{% else %}{% static 'video/hero.mp4' %}{% endif %}" type="video/mp4">
     </video>
 
     <!-- Top vignette gradient for nav legibility on mobile & desktop -->
@@ -438,15 +438,20 @@
         <div class="w-16 h-0.5 bg-gold mx-auto mt-5"></div>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         {% for facility in facilities %}
-          <div class="facility-card bg-white rounded-xl border border-gold/20 p-6 md:p-8 text-center reveal-child shadow-sm hover:shadow-md hover:border-gold/50 transition-all">
-            <div class="w-14 h-14 mx-auto mb-4 bg-teal-900/10 rounded-xl flex items-center justify-center text-teal-800">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+          <div class="bg-white rounded-xl border border-gold/15 p-5 sm:p-6 flex items-start gap-4 text-left reveal-child shadow-sm">
+            <div class="text-gold flex-shrink-0 mt-0.5">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                 {{ facility.rendered_svg_content|safe }}
               </svg>
             </div>
-            <h3 class="font-semibold text-teal-950 text-sm">{{ facility.name }}</h3>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-teal-950 text-[15px] leading-snug">{{ facility.name }}</h3>
+              {% if facility.description %}
+                <p class="text-slate-600 text-xs sm:text-[13px] leading-relaxed mt-1">{{ facility.description }}</p>
+              {% endif %}
+            </div>
           </div>
         {% endfor %}
       </div>
@@ -828,7 +833,6 @@
             </template>
           </div>
         </div>
-
       </div>
     </div>
     </div>

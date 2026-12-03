@@ -36,7 +36,7 @@ class RoomAdmin(admin.ModelAdmin):
 
 @admin.register(Facility)
 class FacilityAdmin(admin.ModelAdmin):
-    list_display = ('name', 'display_order')
+    list_display = ('name', 'description', 'display_order')
     ordering = ('display_order',)
 
 

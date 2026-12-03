@@ -440,15 +440,6 @@ body:not(.subpage) nav:not(.nav-solid) .nav-btn-book {
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
 
-.facility-card {
-  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
-}
-.facility-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(10,46,46,.10);
-  border-color: #c8a45e;
-}
-
 /* ── WhatsApp pulse ───────────────────────────────────── */
 @keyframes wa-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,.5); }

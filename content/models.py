@@ -54,80 +54,149 @@ class Room(models.Model):
         return f"Room {self.room_number} ({self.room_type.name})"
 
 
-DEFAULT_FACILITY_ICON = "M5 13l4 4L19 7"
+DEFAULT_FACILITY_ICON = (
+    '<circle cx="12" cy="12" r="9"/>'
+    '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>'
+)
 
-FACILITY_ICON_MAP = {
+FACILITY_ICON_RULES = [
+    # Smart Lock & Security
+    (('lock', 'security', 'smart', 'key', 'safe'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/>'
+     '<circle cx="12" cy="11" r="1.75"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 12.75V15.5"/>'),
+
+    # 24-Hour Reception / Concierge / Front Desk
+    (('reception', 'concierge', 'front desk', 'check-in', '24-hour', '24 hour'),
+     '<circle cx="9" cy="7.5" r="2"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M5.5 14a3.5 3.5 0 017 0"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M3 14h12v5H3z"/>'
+     '<circle cx="18" cy="7" r="3.25"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M18 5.5V7l1 1"/>'),
+
+    # Wheelchair / Accessibility
+    (('wheelchair', 'accessibility', 'accessible', 'step-free', 'disabled'),
+     '<circle cx="10.5" cy="4.5" r="1.5"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M10.5 7.5v5h5l2 5.5"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M10.5 10h3.5"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 15.5a4.5 4.5 0 11-5-4.47"/>'),
+
+    # Coffee / Tea Maker
+    (('coffee', 'tea', 'kettle', 'maker', 'beverage'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M6 8h9l1 11H5L6 8z"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8V6.5a1.5 1.5 0 011.5-1.5h3a1.5 1.5 0 011.5 1.5V8"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M15.3 10h2.2a2 2 0 012 2v3a2 2 0 01-2 2h-1.8"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M6 10.5L3.5 9l1 2.5"/>'),
+
+    # Quiet Rooms / Sleep / Soundproof
+    (('quiet', 'sleep', 'soundproof', 'sound-insulated'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 1110.5 5a6.5 6.5 0 009.5 9.5z"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M15 4h3l-3 3h3"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M18.5 8.5h2.5l-2.5 2.5h2.5"/>'),
+
+    # Lobby / Seating Area / Lounge
+    (('lobby', 'seating', 'lounge', 'sofa', 'waiting'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M5 11V7.5A2.5 2.5 0 017.5 5h9A2.5 2.5 0 0119 7.5V11"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M3.5 11a1.5 1.5 0 011.5 1.5V17h14v-4.5a1.5 1.5 0 013 0V18a1 1 0 01-1 1H3a1 1 0 01-1-1v-5.5A1.5 1.5 0 013.5 11z"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M6 19v2m12-2v2"/>'),
+
+    # Banquet / Events / Conference Hall
+    (('banquet', 'event', 'hall', 'conference', 'meeting', 'party'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20v-7a6 6 0 0112 0v7"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v4M9 5h6"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M9.5 20v-4.5a2.5 2.5 0 015 0V20"/>'),
+
+    # Laundry / Dry Cleaning / Ironing
+    (('laundry', 'wash', 'dry clean', 'iron'),
+     '<rect x="4" y="3" width="16" height="18" rx="2"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5h16"/>'
+     '<circle cx="7.5" cy="5.25" r="0.75"/>'
+     '<circle cx="10.5" cy="5.25" r="0.75"/>'
+     '<circle cx="12" cy="14" r="4"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M9.5 14c.8-.8 1.7-.8 2.5 0s1.7.8 2.5 0"/>'),
+
+    # Restaurant / Thattukada / Dining / Breakfast
+    (('restaurant', 'thattukada', 'dining', 'food', 'breakfast', 'kitchen', 'meal'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M6 3v7a2 2 0 002 2v9M4 3v4M8 3v4"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M16 3v18M16 3c2 0 3.5 2 3.5 5s-1.5 4-3.5 4"/>'),
+
+    # Room Service / Housekeeping
+    (('room service', 'housekeeping', 'bell', 'cleaning'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M4 17h16M6 17a6 6 0 0112 0"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 11V8m-2 0h4"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18"/>'),
+
     # Wi-Fi / Internet
-    'wifi': "M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0",
-    'internet': "M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0",
+    (('wifi', 'wi-fi', 'internet', 'broadband'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>'),
 
-    # Reception / Desk / 24-Hour / Check-in
-    'reception': "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
-    'hour': "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
-    '24': "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
-    'desk': "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+    # Parking / Valet / Car
+    (('parking', 'valet', 'car', 'vehicle'),
+     '<rect x="4" y="3" width="16" height="18" rx="3"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M9.5 16V8h3.5a2.5 2.5 0 010 5H9.5"/>'),
 
-    # Parking / Car / Vehicle
-    'parking': "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4m-4 0H7",
-    'car': "M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10",
+    # Elevator / Lift
+    (('elevator', 'lift'),
+     '<rect x="4" y="3" width="16" height="18" rx="2"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M9 10l3-3 3 3M9 14l3 3 3-3"/>'),
 
-    # Coffee / Tea / Breakfast / Beverage
-    'coffee': "M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3",
-    'tea': "M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3",
-    'maker': "M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3",
+    # CCTV / Surveillance
+    (('cctv', 'camera', 'surveillance'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M3 8h11l4 3-3 5H5l-2-8z"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M18 11l3-1v4l-3-1"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M7 16v4H4"/>'),
 
-    # Restaurant / Food / Dining / Banquet / Thattukada
-    'restaurant': "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-    'food': "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-    'dining': "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-    'banquet': "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4m-4 0H7",
-    'thattukada': "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+    # Power / Generator / EV Charging
+    (('power', 'generator', 'backup', 'charging', 'ev'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>'),
 
-    # Security / Lock / Key / Smart
-    'lock': "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
-    'security': "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
-    'smart': "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
-    'key': "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z",
+    # AC / Air Conditioning / Climate
+    (('ac', 'air', 'cooling', 'climate'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>'),
 
-    # Wheelchair / Disability / Accessibility
-    'wheelchair': "M18 10a8 8 0 11-16 0 8 8 0 0116 0zM12 14v4m0 0l-2-2m2 2l2-2",
-    'accessibility': "M18 10a8 8 0 11-16 0 8 8 0 0116 0zM12 14v4m0 0l-2-2m2 2l2-2",
-    'accessible': "M18 10a8 8 0 11-16 0 8 8 0 0116 0zM12 14v4m0 0l-2-2m2 2l2-2",
+    # TV / Television / Entertainment
+    (('tv', 'television', 'entertainment'),
+     '<rect x="3" y="5" width="18" height="12" rx="2"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M8 20h8M12 17v3"/>'),
 
-    # Quiet / Sound / Sleep / Room / Comfort
-    'quiet': "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
-    'sleep': "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
-    'soundproof': "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
+    # Pool / Swimming
+    (('pool', 'swim'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M3 14c1.5 0 2-1.5 3.5-1.5S8.5 14 10 14s2-1.5 3.5-1.5S15.5 14 17 14s2-1.5 3.5-1.5"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M3 18c1.5 0 2-1.5 3.5-1.5S8.5 18 10 18s2-1.5 3.5-1.5S15.5 18 17 18s2-1.5 3.5-1.5"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10V6a2 2 0 014 0v4M14 10V6a2 2 0 014 0v4"/>'),
 
-    # Pool / Swim
-    'pool': "M4 14C4 14 5 12 7.5 12C10 12 11 14 13.5 14C16 14 17 12 19.5 12C22 12 23 14 23 14M4 19C4 19 5 17 7.5 17C10 17 11 19 13.5 19C16 19 17 17 19.5 17C22 17 23 19 23 19",
-    'swim': "M4 14C4 14 5 12 7.5 12C10 12 11 14 13.5 14C16 14 17 12 19.5 12C22 12 23 14 23 14M4 19C4 19 5 17 7.5 17C10 17 11 19 13.5 19C16 19 17 17 19.5 17C22 17 23 19 23 19",
+    # Spa / Ayurveda / Wellness
+    (('spa', 'ayurveda', 'wellness', 'massage'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.5 3 4 5.5 4 8a4 4 0 11-8 0c0-2.5 1.5-5 4-8z"/>'
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M5 14c2 0 4 1.5 5 4M19 14c-2 0-4 1.5-5 4"/>'),
 
-    # Gym / Fitness / Spa
-    'gym': "M13 10V3L4 14h7v7l9-11h-7z",
-    'fitness': "M13 10V3L4 14h7v7l9-11h-7z",
-    'spa': "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z",
+    # Gym / Fitness
+    (('gym', 'fitness', 'workout'),
+     '<path stroke-linecap="round" stroke-linejoin="round" d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>'),
+]
 
-    # AC / Air / Cooling
-    'ac': "M12 3v18m9-9H3",
-    'air': "M12 3v18m9-9H3",
-    'cooling': "M12 3v18m9-9H3",
+_KNOWN_AUTO_ICONS = {DEFAULT_FACILITY_ICON, *(svg for _, svg in FACILITY_ICON_RULES)}
 
-    # TV / Cable / Entertainment
-    'tv': "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
-    'television': "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
 
-    # Power / Generator
-    'power': "M13 10V3L4 14h7v7l9-11h-7z",
-    'generator': "M13 10V3L4 14h7v7l9-11h-7z",
-}
+def resolve_facility_icon(name):
+    """Return an SVG inner-markup string matching the facility name."""
+    name_lower = (name or '').lower()
+    for keywords, svg_markup in FACILITY_ICON_RULES:
+        if any(kw in name_lower for kw in keywords):
+            return svg_markup
+    return DEFAULT_FACILITY_ICON
 
 
 class Facility(models.Model):
     name = models.CharField(max_length=100)
+    description = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text="Short description displayed under the facility title",
+    )
     icon_svg_d = models.TextField(
         blank=True,
-        help_text="SVG d attribute for icon rendering (auto-assigned if left blank)")
+        help_text="SVG markup or path d attribute (auto-assigned from name if left blank)")
     display_order = models.IntegerField(default=0)
 
     class Meta:
@@ -142,22 +211,15 @@ class Facility(models.Model):
     def rendered_svg_content(self):
         content = (self.icon_svg_d or '').strip()
         if not content:
-            content = DEFAULT_FACILITY_ICON
+            content = resolve_facility_icon(self.name)
         if '<' in content:
             return content
         return f'<path stroke-linecap="round" stroke-linejoin="round" d="{content}" />'
 
     def save(self, *args, **kwargs):
-        if not self.icon_svg_d or not self.icon_svg_d.strip():
-            name_lower = self.name.lower()
-            matched = False
-            for kw, svg_d in FACILITY_ICON_MAP.items():
-                if kw in name_lower:
-                    self.icon_svg_d = svg_d
-                    matched = True
-                    break
-            if not matched:
-                self.icon_svg_d = DEFAULT_FACILITY_ICON
+        current = (self.icon_svg_d or '').strip()
+        if not current or current in _KNOWN_AUTO_ICONS:
+            self.icon_svg_d = resolve_facility_icon(self.name)
         super().save(*args, **kwargs)
 
 

@@ -60,20 +60,23 @@ class Command(BaseCommand):
 
         self.stdout.write("Seeding facilities...")
         facilities_data = [
-            ("Smart Lock & Security", '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/>', 1),
-            ("24-Hour Reception",
-             '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', 2),
-            ("Wheelchair Accessibility", '<circle cx="12" cy="4" r="2"/><path d="M14 22l-2-6H6l1-4h5"/><path d="M6 10l-1 4"/><circle cx="8" cy="20" r="2"/><circle cx="16" cy="20" r="2"/><path d="M12 16h6l-2 6"/>', 3),
-            ("Coffee/Tea Maker", '<path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><path d="M6 1v3"/><path d="M10 1v3"/><path d="M14 1v3"/>', 4),
-            ("Banquet Facilities", '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/>', 5),
-            ("Quiet Rooms", '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>', 6),
-            ("Restaurant & Thattukada", '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>', 7),
-            ("Lobby Seating Area", '<path d="M20 10c0-4.4-3.6-8-8-8s-8 3.6-8 8 3.6 8 8 8h8"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 18v4"/><path d="M2 22h20"/>', 8),
+            ("Smart Lock & Security", "Keyless digital entry with 24/7 monitoring", 1),
+            ("24-Hour Reception", "Round-the-clock concierge & guest assistance", 2),
+            ("Wheelchair Accessibility", "Step-free access across all floors", 3),
+            ("Coffee/Tea Maker", "In-room artisanal tea & coffee station", 4),
+            ("Banquet Facilities", "Spacious hall for celebrations & gatherings", 5),
+            ("Quiet Rooms", "Sound-insulated suites for restful sleep", 6),
+            ("Restaurant & Thattukada", "Authentic Kerala cuisine & evening thattukada", 7),
+            ("Lobby Seating Area", "Plush heritage lounge for casual meetings", 8),
         ]
-        for name, svg_d, order in facilities_data:
+        for name, description, order in facilities_data:
             Facility.objects.update_or_create(
                 name=name,
-                defaults={'icon_svg_d': svg_d, 'display_order': order}
+                defaults={
+                    'description': description,
+                    'icon_svg_d': '',
+                    'display_order': order,
+                }
             )
 
         self.stdout.write("Seeding attractions...")

@@ -155,9 +155,13 @@ class RoomTypeForm(forms.ModelForm):
 class FacilityForm(forms.ModelForm):
     class Meta:
         model = Facility
-        fields = ['name', 'display_order']
+        fields = ['name', 'description', 'display_order']
         widgets = {
             'name': forms.TextInput(attrs={'class': input_style}),
+            'description': forms.TextInput(attrs={
+                'class': input_style,
+                'placeholder': 'Short 1-line description (e.g. Keyless digital entry with 24/7 monitoring)',
+            }),
             'display_order': forms.NumberInput(attrs={'class': input_style}),
         }
 

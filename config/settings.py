@@ -82,6 +82,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'content.context_processors.contact_info',
+                'content.context_processors.asset_cdn',
                 'staff_panel.context_processors.staff_panel_context',
                 'bookings.context_processors.booking_constants',
             ],
@@ -130,6 +131,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Media files (Uploaded images & attachments)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# External Object Storage / CDN base URL for large static assets (e.g., https://assets.myresidents.in)
+ASSET_CDN_URL = env('ASSET_CDN_URL', default='').rstrip('/')
 
 
 # WhiteNoise static storage handling (enabled if whitenoise package is installed in environment)
@@ -214,6 +218,7 @@ LOGGING = {
 CLIENT_IP_HEADER = env('CLIENT_IP_HEADER', default='HTTP_X_FORWARDED_FOR')
 
 # Content Security Policy (HTTP Response Header via django-csp 4.0+)
+_MEDIA_SRC = ("'self'", ASSET_CDN_URL) if ASSET_CDN_URL else ("'self'",)
 CONTENT_SECURITY_POLICY = {
     'DIRECTIVES': {
         'default-src': ("'self'",),
@@ -221,6 +226,7 @@ CONTENT_SECURITY_POLICY = {
         'style-src': ("'self'", "'unsafe-inline'"),
         'font-src': ("'self'",),
         'img-src': ("'self'", "https://images.unsplash.com", "data:"),
+        'media-src': _MEDIA_SRC,
         'frame-src': ("'self'", "https://www.google.com", "https://maps.google.com"),
         'connect-src': ("'self'",),
         'object-src': ("'none'",),
