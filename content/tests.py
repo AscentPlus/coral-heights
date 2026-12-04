@@ -371,7 +371,6 @@ class GalleryFeatureTestCase(TestCase):
     def test_gallery_video_landscape_and_portrait(self):
         import os
         from django.core.files.uploadedfile import SimpleUploadedFile
-        from content.models import GalleryImage
         from staff_panel.forms import GalleryImageForm
 
         # Video upload requires a video file when media_type='video'

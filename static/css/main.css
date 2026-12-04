@@ -444,7 +444,7 @@ body:not(.subpage) nav:not(.nav-solid) .nav-btn-book {
 /* ── WhatsApp pulse ───────────────────────────────────── */
 @keyframes wa-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,.5); }
-  50% { box-shadow: 0 0 0 14px rgba(37,211,102,0); }
+  50% { box-shadow: 0 0 0 10px rgba(37,211,102,0); }
 }
 .wa-btn { animation: wa-pulse 2.5s infinite; }
 

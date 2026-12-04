@@ -825,7 +825,6 @@ import threading
 import unittest
 from django.db import connection
 from django.test import TransactionTestCase, Client
-from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from bookings.payment_gateway import MockPaymentGateway
 
@@ -996,7 +995,7 @@ class ConcurrencyDoubleBookingTestCase(TransactionTestCase):
         check_in = (date.today() + timedelta(days=20)).strftime('%Y-%m-%d')
         check_out = (date.today() + timedelta(days=22)).strftime('%Y-%m-%d')
 
-        room_type = RoomType.objects.create(
+        RoomType.objects.create(
             name="Zero Availability Room",
             slug="zero-avail-room",
             base_price_per_night=2500.00,
