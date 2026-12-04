@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ room_type.name }} — Hotel Coral Heights, Ambalapuzha{% endblock %}
+{% block title %}Hotel Coral Heights | {{ room_type.name }} in Ambalapuzha, Kerala{% endblock %}
 {% block meta_description %}
 <meta name="description" content="{{ room_type.short_description|default:'Discover spacious, comfortable accommodations at Hotel Coral Heights in Ambalapuzha, Kerala.' }}" />
 {% endblock %}
@@ -44,13 +44,13 @@
               <span class="text-sm font-bold text-teal-950 mt-0.5 block">{{ room_type.max_occupancy }} Guests</span>
             </div>
             <div class="bg-cream rounded-xl p-3.5 text-center border border-teal-900/5 col-span-2 sm:col-span-1">
-              <span class="text-xs text-gray-500 font-medium block">Starting Tariff</span>
+              <span class="text-xs text-gray-500 font-medium block">Tariff</span>
               <span class="text-sm font-bold text-teal-950 mt-0.5 block">₹{{ room_type.base_price_per_night|floatformat:"0" }} <span class="text-xs font-normal text-gray-500">/ night</span></span>
             </div>
           </div>
 
           <!-- Description -->
-          <div class="text-gray-700 text-sm leading-relaxed space-y-4 pt-2">
+          <div class="text-gray-700 text-sm leading-relaxed text-justify space-y-4 pt-2">
             {% if room_type.long_description %}
               <p>{{ room_type.long_description|linebreaksbr }}</p>
             {% else %}

@@ -76,6 +76,7 @@ body {
   background-size: 90px 75px;
   color: #1a1a1a;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .bg-watermark {

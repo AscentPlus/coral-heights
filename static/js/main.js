@@ -6,11 +6,66 @@
  * and parallax background handling.
  */
 
-/* ── Prevent stale scroll-restoration flash on reload without hash ── */
-if (!window.location.hash && 'scrollRestoration' in window.history) {
-  window.history.scrollRestoration = 'manual';
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-}
+/* ── Preserve scroll position across page refreshes ─────── */
+(() => {
+  const STORAGE_KEY = 'ch_reload_scroll';
+
+  const saveScroll = () => {
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ path: window.location.pathname, y: window.scrollY || window.pageYOffset || 0 })
+      );
+    } catch (e) {
+      // Ignore storage errors
+    }
+  };
+
+  window.addEventListener('pagehide', saveScroll);
+  window.addEventListener('beforeunload', saveScroll);
+
+  const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  const isReload = navEntry
+    ? navEntry.type === 'reload'
+    : !!(window.performance && window.performance.navigation && window.performance.navigation.type === 1);
+
+  if (isReload) {
+    let targetY = null;
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && saved.path === window.location.pathname && typeof saved.y === 'number' && saved.y > 0) {
+          targetY = saved.y;
+        }
+      }
+    } catch (e) {
+      targetY = null;
+    }
+
+    if (targetY !== null) {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      const restore = () => {
+        window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restore, { once: true });
+      } else {
+        restore();
+      }
+      window.addEventListener('load', () => {
+        if (Math.abs((window.scrollY || 0) - targetY) > 10) {
+          restore();
+        }
+        if ('scrollRestoration' in window.history) {
+          window.history.scrollRestoration = 'auto';
+        }
+      }, { once: true });
+    }
+  }
+})();
 
 /* ── Alpine.js Named Components (CSP-safe) ───────────────── */
 

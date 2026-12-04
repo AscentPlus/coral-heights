@@ -361,11 +361,11 @@
             <div class="flex flex-col lg:flex-row {% if forloop.counter|divisibleby:2 %}lg:flex-row-reverse{% endif %} items-stretch">
               
               <!-- Image Column -->
-              <div class="relative w-full lg:w-1/2 min-h-[220px] sm:min-h-[280px] lg:min-h-[330px] bg-slate-900 overflow-hidden rounded-none">
+              <div class="relative w-full lg:w-1/2 h-56 sm:h-64 lg:h-auto lg:min-h-[260px] bg-slate-900 overflow-hidden rounded-none">
                 <img
                   src="{{ room.display_image_url|default:'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80&auto=format&fit=crop' }}"
                   alt="{{ room.name }} — Hotel Coral Heights"
-                  class="w-full h-full object-cover group-hover:scale-105 hover:scale-105 transition-transform duration-700 rounded-none"
+                  class="w-full h-full lg:absolute lg:inset-0 object-cover group-hover:scale-105 hover:scale-105 transition-transform duration-700 rounded-none"
                   loading="lazy"
                 />
                 <span class="absolute top-4 left-4 lg:top-5 lg:left-5 bg-teal-950/90 text-white text-xs sm:text-sm font-semibold px-3.5 py-1.5 backdrop-blur-sm shadow-md tracking-wider border-l-2 border-gold rounded-none">
@@ -374,13 +374,16 @@
               </div>
 
               <!-- Details Column -->
-              <div class="w-full lg:w-1/2 p-5 sm:p-7 lg:p-8 xl:p-9 flex flex-col justify-between bg-white rounded-none">
+              <div class="w-full lg:w-1/2 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 bg-white rounded-none">
                 <div>                  
-                  <h3 class="font-serif text-xl sm:text-2xl lg:text-3xl text-teal-950 mb-2 tracking-tight">{{ room.name }}</h3>
-                  <p class="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4 line-clamp-2 sm:line-clamp-none">{{ room.short_description }}</p>
+                  <h3 class="font-serif text-xl sm:text-2xl lg:text-3xl text-teal-950 mb-1.5 tracking-tight">{{ room.name }}</h3>
+                  <p class="text-gray-900 font-medium text-sm sm:text-base leading-snug text-justify {% if room.long_description %}mb-2.5{% else %}mb-4{% endif %}">{{ room.short_description }}</p>
+                  {% if room.long_description %}
+                    <p class="text-gray-600 text-xs sm:text-sm leading-relaxed text-justify mb-4 line-clamp-4">{{ room.long_description }}</p>
+                  {% endif %}
 
                   <!-- Room Amenities -->
-                  <div class="grid grid-cols-2 gap-2.5 sm:gap-3 py-3 border-y border-stone-100 text-teal-900 text-xs mb-4 sm:mb-5">
+                  <div class="grid grid-cols-2 gap-2.5 sm:gap-3 py-3 border-y border-stone-100 text-teal-900 text-xs">
                     <div class="flex items-center gap-2" title="Max occupancy: {{ room.max_occupancy }}">
                       <svg class="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
                       <span>1–{{ room.max_occupancy }} Guests</span>
