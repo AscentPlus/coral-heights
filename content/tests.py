@@ -284,6 +284,39 @@ class UnusedImageCleanupTestCase(TestCase):
         att.delete()
         self.assertFalse(os.path.exists(att_path_2))
 
+    def test_facility_and_nearby_place_image_cleanup(self):
+        import os
+        from content.models import Facility
+        from hotel_info.models import NearbyPlace
+
+        fac = Facility.objects.create(name='Pool', image=self._make_image('fac1.jpg'))
+        fac_path_1 = fac.image.path
+        self.assertTrue(os.path.exists(fac_path_1))
+        fac.image = self._make_image('fac2.jpg')
+        fac.save()
+        fac_path_2 = fac.image.path
+        self.assertFalse(os.path.exists(fac_path_1))
+        self.assertTrue(os.path.exists(fac_path_2))
+        fac.delete()
+        self.assertFalse(os.path.exists(fac_path_2))
+
+        place = NearbyPlace.objects.create(
+            place_type=NearbyPlace.PLACE_TYPE_RAILWAY,
+            name='Test Station',
+            distance_km='1.20',
+            image=self._make_image('place1.jpg'),
+        )
+        place_path_1 = place.image.path
+        self.assertTrue(os.path.exists(place_path_1))
+        place.image = ''
+        place.save()
+        self.assertFalse(os.path.exists(place_path_1))
+        place.image = self._make_image('place2.jpg')
+        place.save()
+        place_path_2 = place.image.path
+        place.delete()
+        self.assertFalse(os.path.exists(place_path_2))
+
 
 class GalleryFeatureTestCase(TestCase):
     """Tests for the About section, Gallery homepage cap (7), /gallery/ page, and GalleryImage cleanup."""

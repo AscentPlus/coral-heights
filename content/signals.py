@@ -3,7 +3,9 @@
 from django.db.models.signals import post_delete, pre_save
 from django.dispatch import receiver
 
-from .models import Attraction, GalleryImage, RoomType
+from hotel_info.models import NearbyPlace
+
+from .models import Attraction, Facility, GalleryImage, RoomType
 
 
 def _delete_unused_file(model_class, field_name, file_field, exclude_pk=None):
@@ -23,8 +25,10 @@ def _delete_unused_file(model_class, field_name, file_field, exclude_pk=None):
 
 
 @receiver(pre_save, sender=RoomType)
+@receiver(pre_save, sender=Facility)
 @receiver(pre_save, sender=Attraction)
 @receiver(pre_save, sender=GalleryImage)
+@receiver(pre_save, sender=NearbyPlace)
 def delete_replaced_image_on_save(sender, instance, **kwargs):
     """Remove previous media files when a model's image or video is replaced or cleared."""
     if not instance.pk:
@@ -45,8 +49,10 @@ def delete_replaced_image_on_save(sender, instance, **kwargs):
 
 
 @receiver(post_delete, sender=RoomType)
+@receiver(post_delete, sender=Facility)
 @receiver(post_delete, sender=Attraction)
 @receiver(post_delete, sender=GalleryImage)
+@receiver(post_delete, sender=NearbyPlace)
 def delete_image_on_delete(sender, instance, **kwargs):
     """Remove media files from storage when a model instance is deleted."""
     fields = ['image', 'video'] if sender is GalleryImage else ['image']
