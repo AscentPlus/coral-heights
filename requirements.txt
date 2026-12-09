@@ -19,3 +19,5 @@ fonttools==4.64.0
 tzdata==2026.3
 brotli==1.2.0
 zopfli==0.4.3
+django-storages[s3]==1.14.6
+boto3==1.44.21

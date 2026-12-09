@@ -555,7 +555,7 @@ def website_facilities(request):
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'create':
-            form = FacilityForm(request.POST)
+            form = FacilityForm(request.POST, request.FILES)
             if form.is_valid():
                 fac = form.save()
                 messages.success(request, f"Facility '{fac.name}' added successfully.")
@@ -565,7 +565,7 @@ def website_facilities(request):
         elif action == 'edit':
             fac_id = request.POST.get('facility_id')
             edit_facility = get_object_or_404(Facility, id=fac_id)
-            form = FacilityForm(request.POST, instance=edit_facility)
+            form = FacilityForm(request.POST, request.FILES, instance=edit_facility)
             if form.is_valid():
                 form.save()
                 messages.success(request, f"Facility '{edit_facility.name}' updated successfully.")

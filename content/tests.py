@@ -414,5 +414,88 @@ class GalleryFeatureTestCase(TestCase):
         self.assertFalse(os.path.exists(video_path))
         landscape_item.delete()
 
+    def test_gallery_image_dimensions_saved_and_r2_storage_smoke(self):
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from storages.backends.s3 import S3Storage
+        from content.models import GalleryImage
+
+        buf = io.BytesIO()
+        Image.new('RGB', (40, 80), color=(0, 128, 128)).save(buf, format='PNG')
+        portrait_file = SimpleUploadedFile('tall.png', buf.getvalue(), content_type='image/png')
+
+        item = GalleryImage.objects.create(title='Tall Photo', media_type='image', image=portrait_file)
+        self.assertEqual(item.image_width, 40)
+        self.assertEqual(item.image_height, 80)
+        self.assertTrue(item.is_portrait)
+        item.delete()
+
+        # Verify S3Storage accepts the R2 option set and generates clean custom-domain URLs
+        storage = S3Storage(
+            bucket_name='test-bucket',
+            endpoint_url='https://example.r2.cloudflarestorage.com',
+            access_key='test-key',
+            secret_key='test-secret',
+            region_name='auto',
+            signature_version='s3v4',
+            location='media',
+            file_overwrite=False,
+            default_acl=None,
+            querystring_auth=False,
+            custom_domain='assets.myresidents.in',
+        )
+        self.assertEqual(storage.url('gallery/tall.png'), 'https://assets.myresidents.in/media/gallery/tall.png')
+
+
+class FacilitiesEditorialSectionTestCase(TestCase):
+    """Tests for the editorial Facilities + Transit & Medical Centres section with parallax."""
+
+    def test_home_facilities_includes_transit_medical_and_mixed_parallax(self):
+        from content.models import Facility
+        from hotel_info.models import NearbyPlace
+
+        Facility.objects.create(
+            name='Banquet Facilities',
+            description='Spacious hall for celebrations',
+            display_order=1,
+        )
+        NearbyPlace.objects.create(
+            place_type=NearbyPlace.PLACE_TYPE_RAILWAY,
+            name='Ambalapuzha Railway Station',
+            distance_km='0.75',
+            travel_time='2 min',
+            display_order=1,
+        )
+        NearbyPlace.objects.create(
+            place_type=NearbyPlace.PLACE_TYPE_HOSPITAL,
+            name='Surya Hospital',
+            distance_km='0.20',
+            travel_time='1 min',
+            display_order=2,
+        )
+        NearbyPlace.objects.create(
+            place_type=NearbyPlace.PLACE_TYPE_OTHER,
+            name='VB Cinemas',
+            distance_km='1.00',
+            display_order=3,
+        )
+
+        resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+
+        self.assertIn('Banquet Facilities', html)
+        self.assertIn('Ambalapuzha Railway Station', html)
+        self.assertIn('Surya Hospital', html)
+        self.assertNotIn('VB Cinemas', resp.context['transit_places'])
+        self.assertNotIn('VB Cinemas', resp.context['medical_places'])
+
+        # Mixed vertical and horizontal parallax frames
+        self.assertIn('data-parallax-axis="y"', html)
+        self.assertIn('data-parallax-axis="x"', html)
+        self.assertEqual(len(resp.context['facilities_showcase_images']), 6)
+
+
 
 

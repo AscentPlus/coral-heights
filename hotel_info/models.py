@@ -187,6 +187,12 @@ class NearbyPlace(models.Model):
         blank=True,
         help_text='Brief driving/travel directions or navigation hints.'
     )
+    image = models.ImageField(
+        upload_to='nearby_places/',
+        blank=True,
+        null=True,
+        help_text="Optional photo for the homepage editorial showcase",
+    )
     display_order = models.IntegerField(default=0)
 
     class Meta:

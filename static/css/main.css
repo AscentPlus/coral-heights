@@ -119,6 +119,23 @@ body.overflow-hidden {
   background-attachment: fixed;
 }
 
+.facilities-parallax-frame {
+  overflow: hidden;
+  position: relative;
+}
+
+.facilities-parallax-img {
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1.42);
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facilities-parallax-img {
+    transform: scale(1.02) !important;
+  }
+}
+
 /* ── Navbar State Transitions (Hero Transparent vs Solid Floating Notch) ── */
 
 nav[aria-label="Main navigation"] {

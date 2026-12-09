@@ -135,19 +135,61 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # External Object Storage / CDN base URL for large static assets (e.g., https://assets.myresidents.in)
 ASSET_CDN_URL = env('ASSET_CDN_URL', default='').rstrip('/')
 
+# Cloudflare R2 Media Storage (optional — falls back to local FileSystemStorage when unset)
+R2_BUCKET_NAME = env('R2_BUCKET_NAME', default='')
+R2_ACCOUNT_ID = env('R2_ACCOUNT_ID', default='')
+R2_ACCESS_KEY_ID = env('R2_ACCESS_KEY_ID', default='')
+R2_SECRET_ACCESS_KEY = env('R2_SECRET_ACCESS_KEY', default='')
+R2_MEDIA_LOCATION = env('R2_MEDIA_LOCATION', default='media').strip('/')
+_raw_r2_domain = env('R2_CUSTOM_DOMAIN', default='') or ASSET_CDN_URL
+R2_CUSTOM_DOMAIN = _raw_r2_domain.replace('https://', '').replace('http://', '').strip().rstrip('/')
+_R2_PUBLIC_ORIGIN = f"https://{R2_CUSTOM_DOMAIN}" if R2_CUSTOM_DOMAIN else ''
+
+import sys
+_IS_TEST_RUN = 'test' in sys.argv
+USE_R2_MEDIA = (
+    not _IS_TEST_RUN
+    and bool(R2_BUCKET_NAME and R2_ACCOUNT_ID and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY)
+)
+
+if USE_R2_MEDIA:
+    _r2_options = {
+        "bucket_name": R2_BUCKET_NAME,
+        "endpoint_url": f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+        "access_key": R2_ACCESS_KEY_ID,
+        "secret_key": R2_SECRET_ACCESS_KEY,
+        "region_name": "auto",
+        "signature_version": "s3v4",
+        "location": R2_MEDIA_LOCATION,
+        "file_overwrite": False,
+        "default_acl": None,
+        "querystring_auth": False,
+    }
+    if R2_CUSTOM_DOMAIN:
+        _r2_options["custom_domain"] = R2_CUSTOM_DOMAIN
+    _default_storage = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": _r2_options,
+    }
+else:
+    _default_storage = {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    }
+
+STORAGES = {
+    "default": _default_storage,
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 
 # WhiteNoise static storage handling (enabled if whitenoise package is installed in environment)
 try:
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
     WHITENOISE_MANIFEST_STRICT = False
     WHITENOISE_USE_FINDERS = True
-    STORAGES = {
-        "default": {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG else "config.storage.SafeCompressedManifestStaticFilesStorage",
-        },
+    STORAGES["staticfiles"] = {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG else "config.storage.SafeCompressedManifestStaticFilesStorage",
     }
 except ImportError:
     pass
@@ -218,14 +260,16 @@ LOGGING = {
 CLIENT_IP_HEADER = env('CLIENT_IP_HEADER', default='HTTP_X_FORWARDED_FOR')
 
 # Content Security Policy (HTTP Response Header via django-csp 4.0+)
-_MEDIA_SRC = ("'self'", ASSET_CDN_URL) if ASSET_CDN_URL else ("'self'",)
+_CDN_ORIGINS = tuple(dict.fromkeys(origin for origin in (ASSET_CDN_URL, _R2_PUBLIC_ORIGIN) if origin))
+_IMG_SRC = ("'self'", "https://images.unsplash.com", "data:", *_CDN_ORIGINS)
+_MEDIA_SRC = ("'self'", *_CDN_ORIGINS)
 CONTENT_SECURITY_POLICY = {
     'DIRECTIVES': {
         'default-src': ("'self'",),
         'script-src': ("'self'",),
         'style-src': ("'self'", "'unsafe-inline'"),
         'font-src': ("'self'",),
-        'img-src': ("'self'", "https://images.unsplash.com", "data:"),
+        'img-src': _IMG_SRC,
         'media-src': _MEDIA_SRC,
         'frame-src': ("'self'", "https://www.google.com", "https://maps.google.com"),
         'connect-src': ("'self'",),
@@ -243,8 +287,7 @@ ALLOW_MOCK_PAYMENT = env.bool('ALLOW_MOCK_PAYMENT', default=False)
 DEMO_SHOW_OTP = env.bool('DEMO_SHOW_OTP', default=False)
 
 # Speed up test password hashing
-import sys
-if 'test' in sys.argv:
+if _IS_TEST_RUN:
     PASSWORD_HASHERS = [
         'django.contrib.auth.hashers.MD5PasswordHasher',
     ]

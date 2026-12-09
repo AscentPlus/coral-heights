@@ -197,6 +197,12 @@ class Facility(models.Model):
     icon_svg_d = models.TextField(
         blank=True,
         help_text="SVG markup or path d attribute (auto-assigned from name if left blank)")
+    image = models.ImageField(
+        upload_to='facilities/',
+        blank=True,
+        null=True,
+        help_text="Optional photo for the homepage editorial facilities showcase",
+    )
     display_order = models.IntegerField(default=0)
 
     class Meta:
@@ -312,7 +318,15 @@ class GalleryImage(models.Model):
         choices=MEDIA_TYPE_CHOICES,
         default='image',
     )
-    image = models.ImageField(upload_to='gallery/', blank=True, null=True)
+    image = models.ImageField(
+        upload_to='gallery/',
+        width_field='image_width',
+        height_field='image_height',
+        blank=True,
+        null=True,
+    )
+    image_width = models.PositiveIntegerField(blank=True, null=True, editable=False)
+    image_height = models.PositiveIntegerField(blank=True, null=True, editable=False)
     video = models.FileField(
         upload_to='gallery/videos/',
         blank=True,
@@ -354,6 +368,8 @@ class GalleryImage(models.Model):
     def is_portrait(self):
         if self.media_type == 'video':
             return self.video_orientation == 'portrait'
+        if self.image_width and self.image_height:
+            return self.image_height > self.image_width
         try:
             return bool(self.image and self.image.height > self.image.width)
         except Exception:

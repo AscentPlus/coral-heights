@@ -108,7 +108,7 @@
         </h4>
       </div>
 
-      <form method="POST" class="space-y-4">
+      <form method="POST" enctype="multipart/form-data" class="space-y-4">
         {% csrf_token %}
         <input type="hidden" name="action" value="{% if edit_place %}edit{% else %}create{% endif %}">
         {% if edit_place %}
@@ -151,6 +151,15 @@
           <label for="{{ form.directions_note.id_for_label }}" class="block text-xs font-bold text-slate-700 uppercase mb-1">Note</label>
           {{ form.directions_note }}
           {% if form.directions_note.errors %}<p class="text-xs text-rose-600 font-semibold mt-1">{{ form.directions_note.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.image.id_for_label }}" class="block text-xs font-bold text-slate-700 uppercase mb-1">Showcase Photo (Optional)</label>
+          {{ form.image }}
+          {% if edit_place and edit_place.image %}
+            <p class="text-[11px] text-slate-500 mt-1">Current: <a href="{{ edit_place.image.url }}" target="_blank" class="text-teal-700 underline">View uploaded photo</a></p>
+          {% endif %}
+          {% if form.image.errors %}<p class="text-xs text-rose-600 font-semibold mt-1">{{ form.image.errors.0 }}</p>{% endif %}
         </div>
 
         <div>

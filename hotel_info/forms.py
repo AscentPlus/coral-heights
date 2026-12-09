@@ -8,6 +8,7 @@ input_style = "w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm f
 textarea_style = "w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 bg-white"
 select_style = "w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 bg-white"
 checkbox_style = "w-4 h-4 text-teal-800 rounded border-slate-300 focus:ring-teal-700"
+file_style = "w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-900 hover:file:bg-teal-100 cursor-pointer"
 
 
 class HotelInfoForm(forms.ModelForm):
@@ -79,13 +80,14 @@ class MenuItemForm(forms.ModelForm):
 class NearbyPlaceForm(forms.ModelForm):
     class Meta:
         model = NearbyPlace
-        fields = ['place_type', 'name', 'distance_km', 'travel_time', 'directions_note', 'display_order']
+        fields = ['place_type', 'name', 'distance_km', 'travel_time', 'directions_note', 'image', 'display_order']
         widgets = {
             'place_type': forms.Select(attrs={'class': select_style}),
             'name': forms.TextInput(attrs={'class': input_style}),
             'distance_km': forms.NumberInput(attrs={'class': input_style, 'step': '0.01'}),
             'travel_time': forms.TextInput(attrs={'class': input_style}),
             'directions_note': forms.Textarea(attrs={'class': textarea_style, 'rows': 2}),
+            'image': forms.FileInput(attrs={'class': file_style, 'accept': 'image/*'}),
             'display_order': forms.NumberInput(attrs={'class': input_style}),
         }
 

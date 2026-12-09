@@ -1664,6 +1664,44 @@ document.addEventListener('alpine:init', () => {
     }
   }));
 
+  // Single-image modal viewer (e.g. Nearby Attractions, CSP-safe)
+  Alpine.data('imageModal', () => ({
+    isOpen: false,
+    src: '',
+    title: '',
+    subtitle: '',
+    description: '',
+
+    init() {
+      window.addEventListener('open-image-modal', (event) => {
+        this.open(event.detail);
+      });
+    },
+
+    open(detail) {
+      if (!detail || !detail.src) return;
+      this.src = detail.src;
+      this.title = detail.title || '';
+      this.subtitle = detail.subtitle || '';
+      this.description = detail.description || '';
+      this.isOpen = true;
+      document.body.classList.add('overflow-hidden');
+    },
+
+    close() {
+      this.isOpen = false;
+      document.body.classList.remove('overflow-hidden');
+    },
+
+    get imageAlt() {
+      return this.title || 'Attraction image';
+    },
+
+    get hasDetails() {
+      return Boolean(this.title || this.subtitle || this.description);
+    }
+  }));
+
 });
 
 /* ── Scroll-reveal & Parallax (runs after DOM ready) ─────── */
@@ -1699,4 +1737,107 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.reveal-child').forEach(el => {
     childObserver.observe(el);
   });
+
+  // 2. Scroll-driven vertical & horizontal parallax with smooth inertia (keeps gliding briefly after scroll stops)
+  const parallaxImgs = Array.from(document.querySelectorAll('#facilities .facilities-parallax-img[data-parallax-axis]'));
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (parallaxImgs.length > 0 && !prefersReducedMotion) {
+    const SCALE = 1.42; // 21% bleed on each side
+    const LERP = 0.075; // Smooth inertia tail after scrolling stops
+    const items = parallaxImgs.map((img) => ({
+      img,
+      frame: img.closest('.facilities-parallax-frame'),
+      axis: img.dataset.parallaxAxis === 'x' ? 'x' : 'y',
+      direction: (parseFloat(img.dataset.parallaxDir) || 1) >= 0 ? 1 : -1,
+      current: 0,
+      target: 0,
+    })).filter((item) => item.frame);
+
+    let rafId = null;
+
+    const computeTargets = () => {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      items.forEach((item) => {
+        const rect = item.frame.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const rawProgress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.65 + rect.height);
+        const progress = Math.max(-0.55, Math.min(0.55, rawProgress));
+        const maxTravel = (item.axis === 'x' ? rect.width : rect.height) * 0.34;
+        item.target = progress * maxTravel * item.direction;
+      });
+    };
+
+    const animate = () => {
+      let moving = false;
+      items.forEach((item) => {
+        const diff = item.target - item.current;
+        if (Math.abs(diff) > 0.05) {
+          item.current += diff * LERP;
+          moving = true;
+        } else {
+          item.current = item.target;
+        }
+
+        if (item.axis === 'x') {
+          item.img.style.transform = `translate3d(${item.current.toFixed(2)}px, 0, 0) scale(${SCALE})`;
+        } else {
+          item.img.style.transform = `translate3d(0, ${item.current.toFixed(2)}px, 0) scale(${SCALE})`;
+        }
+      });
+
+      if (moving) {
+        rafId = window.requestAnimationFrame(animate);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const onScrollOrResize = () => {
+      computeTargets();
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    // Snap immediately on initial load, then smooth-lerp on subsequent scrolls
+    computeTargets();
+    items.forEach((item) => {
+      item.current = item.target;
+    });
+    animate();
+  }
+
+  // 2b. CSP-safe fallback image handler for facilities parallax images
+  document.querySelectorAll('.facilities-parallax-img[data-fallback-src]').forEach((img) => {
+    img.addEventListener('error', () => {
+      const fallback = img.dataset.fallbackSrc;
+      if (fallback && img.getAttribute('src') !== fallback) {
+        img.src = fallback;
+      }
+    }, { once: true });
+  });
+
+  // 3. Delegated click handler for Nearby Attractions image modal (works on cloned infinite-loop items too)
+  const attractionsSection = document.getElementById('attractions');
+  if (attractionsSection) {
+    attractionsSection.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-attraction-modal-trigger]');
+      if (!trigger) return;
+      const src = trigger.dataset.modalSrc;
+      if (!src) return;
+      window.dispatchEvent(new CustomEvent('open-image-modal', {
+        detail: {
+          src,
+          title: trigger.dataset.modalTitle || '',
+          subtitle: trigger.dataset.modalSubtitle || '',
+          description: trigger.dataset.modalDescription || ''
+        }
+      }));
+    });
+  }
 });

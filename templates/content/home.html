@@ -438,28 +438,146 @@
     </div>
   </section>
   
-  <!-- Facilities Section (Database Backed) -->
-  <section id="facilities" class="py-12 md:py-16 px-4 bg-watermark scroll-mt-20">
+  <!-- Facilities, Nearby Transit & Medical Centres (Editorial Parallax Layout) -->
+  <section id="facilities" class="py-14 md:py-20 px-4 sm:px-6 bg-watermark scroll-mt-20 overflow-hidden">
     <div class="max-w-7xl mx-auto">
-      <div class="text-center mb-8 md:mb-10 reveal">
-        <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-teal-950">Hotel Facilities</h2>
-        <div class="w-16 h-0.5 bg-gold mx-auto mt-5"></div>
-      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-        {% for facility in facilities %}
-          <div class="bg-white rounded-xl border border-gold/15 p-5 sm:p-6 flex items-start gap-4 text-left reveal-child shadow-sm">
-            <div class="text-gold flex-shrink-0 mt-0.5">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
-                {{ facility.rendered_svg_content|safe }}
-              </svg>
+        <!-- Left Editorial Parallax Photos (Desktop) -->
+        <div class="hidden lg:flex lg:col-span-3 flex-col gap-12">
+          {% for item in facilities_left_images %}
+            <div class="facilities-parallax-frame relative rounded-2xl overflow-hidden shadow-md border border-gold/20 bg-teal-950/5 {{ item.aspect_class }} {{ item.offset_class }}">
+              <img
+                src="{{ item.src }}"
+                alt="{{ item.alt }}"
+                loading="lazy"
+                data-fallback-src="/static/images/coral.jpg"
+                class="facilities-parallax-img w-full h-full object-cover"
+                data-parallax-axis="{{ item.axis }}"
+                data-parallax-dir="{{ item.direction }}"
+              />
             </div>
-            <div class="min-w-0">
-              <h3 class="font-semibold text-teal-950 text-[15px] leading-snug">{{ facility.name }}</h3>
-              {% if facility.description %}
-                <p class="text-slate-600 text-xs sm:text-[13px] leading-relaxed mt-1">{{ facility.description }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Center Editorial Text Column -->
+        <div class="lg:col-span-6 max-w-2xl mx-auto text-center px-1 sm:px-4 reveal">
+          <p class="text-gold text-xs sm:text-sm font-semibold tracking-[.2em] uppercase mb-2.5">Comfort &amp; Connectivity</p>
+          <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-teal-950">Hotel Facilities</h2>
+          <div class="w-16 h-0.5 bg-gold mx-auto mt-4 mb-6"></div>
+
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-8">
+            Thoughtful in-house amenities paired with effortless access to Ambalapuzha&rsquo;s nearby transit hubs and medical centres.
+          </p>
+
+          <!-- In-House Facilities (Borderless Editorial List) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-left max-w-xl mx-auto">
+            {% for facility in facilities %}
+              <div class="flex items-start gap-3 py-1 reveal-child">
+                <div class="text-gold flex-shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                    {{ facility.rendered_svg_content|safe }}
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-teal-950 text-sm leading-snug">{{ facility.name }}</h3>
+                  {% if facility.description %}
+                    <p class="text-slate-600 text-xs leading-relaxed mt-0.5">{{ facility.description }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if transit_places or medical_places %}
+            <div class="w-24 h-px bg-gold/40 mx-auto my-8"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-xl mx-auto text-left">
+              {% if transit_places %}
+                <div>
+                  <h3 class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-dark mb-3">Nearby Transit Points</h3>
+                  <ul class="divide-y divide-teal-950/10">
+                    {% for place in transit_places %}
+                      <li class="py-2 flex items-baseline justify-between gap-3">
+                        <div class="min-w-0">
+                          <span class="block text-sm font-medium text-teal-950 leading-snug">{{ place.name }}</span>
+                          <span class="block text-[11px] text-slate-500">{{ place.get_place_type_display }}</span>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                          <span class="block text-xs font-semibold text-teal-900">{{ place.distance_km }} km</span>
+                          {% if place.travel_time %}
+                            <span class="block text-[11px] text-slate-500">{{ place.travel_time }}</span>
+                          {% endif %}
+                        </div>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+
+              {% if medical_places %}
+                <div>
+                  <h3 class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-dark mb-3">Nearby Medical Centres</h3>
+                  <ul class="divide-y divide-teal-950/10">
+                    {% for place in medical_places %}
+                      <li class="py-2 flex items-baseline justify-between gap-3">
+                        <div class="min-w-0">
+                          <span class="block text-sm font-medium text-teal-950 leading-snug">{{ place.name }}</span>
+                          <span class="block text-[11px] text-slate-500">{{ place.get_place_type_display }}</span>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                          <span class="block text-xs font-semibold text-teal-900">{{ place.distance_km }} km</span>
+                          {% if place.travel_time %}
+                            <span class="block text-[11px] text-slate-500">{{ place.travel_time }}</span>
+                          {% endif %}
+                        </div>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
               {% endif %}
             </div>
+          {% endif %}
+
+          <div class="mt-9">
+            <a href="{% url 'content:location' %}" class="btn-gold inline-flex items-center gap-2 px-7 py-3 bg-gold text-teal-950 font-semibold text-xs sm:text-sm rounded-lg tracking-[0.14em] uppercase hover:bg-gold-light transition-all shadow-sm">
+              Explore Location &amp; Directions
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Editorial Parallax Photos (Desktop) -->
+        <div class="hidden lg:flex lg:col-span-3 flex-col gap-12">
+          {% for item in facilities_right_images %}
+            <div class="facilities-parallax-frame relative rounded-2xl overflow-hidden shadow-md border border-gold/20 bg-teal-950/5 {{ item.aspect_class }} {{ item.offset_class }}">
+              <img
+                src="{{ item.src }}"
+                alt="{{ item.alt }}"
+                loading="lazy"
+                data-fallback-src="/static/images/coral.jpg"
+                class="facilities-parallax-img w-full h-full object-cover"
+                data-parallax-axis="{{ item.axis }}"
+                data-parallax-dir="{{ item.direction }}"
+              />
+            </div>
+          {% endfor %}
+        </div>
+
+      </div>
+
+      <!-- Mobile & Tablet Staggered Parallax Photo Strip -->
+      <div class="grid grid-cols-2 gap-4 mt-10 lg:hidden">
+        {% for item in facilities_showcase_images %}
+          <div class="facilities-parallax-frame relative rounded-2xl overflow-hidden shadow-md border border-gold/20 bg-teal-950/5 aspect-[4/3] {% cycle '' 'translate-y-3' %}">
+            <img
+              src="{{ item.src }}"
+              alt="{{ item.alt }}"
+              loading="lazy"
+              data-fallback-src="/static/images/coral.jpg"
+              class="facilities-parallax-img w-full h-full object-cover"
+              data-parallax-axis="{{ item.axis }}"
+              data-parallax-dir="{{ item.direction }}"
+            />
           </div>
         {% endfor %}
       </div>
@@ -519,12 +637,23 @@
                 <div class="timeline-h-slot px-4 flex flex-col justify-end items-center text-center">
                   <div class="w-full space-y-2.5 pb-4">
                     {% if attraction.display_image_url %}
-                      <img
-                        src="{{ attraction.display_image_url }}"
-                        alt="{{ attraction.name }}"
-                        class="w-full aspect-[3/2] object-cover rounded-none"
-                        loading="lazy"
-                      />
+                      <button
+                        type="button"
+                        data-attraction-modal-trigger
+                        data-modal-src="{{ attraction.display_image_url }}"
+                        data-modal-title="{{ attraction.name }}"
+                        data-modal-subtitle="{{ attraction.distance_label }}"
+                        data-modal-description="{{ attraction.description }}"
+                        aria-label="View {{ attraction.name }} image"
+                        class="block w-full overflow-hidden group cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold"
+                      >
+                        <img
+                          src="{{ attraction.display_image_url }}"
+                          alt="{{ attraction.name }}"
+                          class="w-full aspect-[3/2] object-cover rounded-none transition-transform duration-300 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </button>
                     {% endif %}
                     <h3 class="font-serif text-lg text-teal-950 leading-snug">{{ attraction.name }}</h3>
                     <p class="text-gray-600 text-xs leading-relaxed line-clamp-3">{{ attraction.description }}</p>
@@ -547,12 +676,23 @@
                 <div class="timeline-h-slot px-4 flex flex-col justify-start items-center text-center">
                   <div class="w-full space-y-2.5 pt-4">
                     {% if attraction.display_image_url %}
-                      <img
-                        src="{{ attraction.display_image_url }}"
-                        alt="{{ attraction.name }}"
-                        class="w-full aspect-[3/2] object-cover rounded-none"
-                        loading="lazy"
-                      />
+                      <button
+                        type="button"
+                        data-attraction-modal-trigger
+                        data-modal-src="{{ attraction.display_image_url }}"
+                        data-modal-title="{{ attraction.name }}"
+                        data-modal-subtitle="{{ attraction.distance_label }}"
+                        data-modal-description="{{ attraction.description }}"
+                        aria-label="View {{ attraction.name }} image"
+                        class="block w-full overflow-hidden group cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold"
+                      >
+                        <img
+                          src="{{ attraction.display_image_url }}"
+                          alt="{{ attraction.name }}"
+                          class="w-full aspect-[3/2] object-cover rounded-none transition-transform duration-300 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </button>
                     {% endif %}
                     <h3 class="font-serif text-lg text-teal-950 leading-snug">{{ attraction.name }}</h3>
                     <p class="text-gray-600 text-xs leading-relaxed line-clamp-3">{{ attraction.description }}</p>
@@ -589,12 +729,23 @@
             </div>
             <div class="flex-1 min-w-0 space-y-2.5 pt-0.5">
               {% if attraction.display_image_url %}
-                <img
-                  src="{{ attraction.display_image_url }}"
-                  alt="{{ attraction.name }}"
-                  class="w-full aspect-[3/2] object-cover rounded-none"
-                  loading="lazy"
-                />
+                <button
+                  type="button"
+                  data-attraction-modal-trigger
+                  data-modal-src="{{ attraction.display_image_url }}"
+                  data-modal-title="{{ attraction.name }}"
+                  data-modal-subtitle="{{ attraction.distance_label }}"
+                  data-modal-description="{{ attraction.description }}"
+                  aria-label="View {{ attraction.name }} image"
+                  class="block w-full overflow-hidden group cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold"
+                >
+                  <img
+                    src="{{ attraction.display_image_url }}"
+                    alt="{{ attraction.name }}"
+                    class="w-full aspect-[3/2] object-cover rounded-none transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                </button>
               {% endif %}
               <h3 class="font-serif text-lg text-teal-950 leading-snug">{{ attraction.name }}</h3>
               <p class="text-gray-600 text-sm leading-relaxed">{{ attraction.description }}</p>
@@ -604,6 +755,46 @@
       </div>
     </div>
   </section>
+
+  <!-- Attraction Image Modal -->
+  <div
+    x-data="imageModal"
+    x-show="isOpen"
+    x-cloak
+    @keydown.escape.window="close"
+    @click.self="close"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Attraction image viewer"
+    style="display: none;"
+  >
+    <button
+      type="button"
+      @click="close"
+      aria-label="Close image modal"
+      class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="relative z-10 max-w-4xl w-full flex flex-col items-center text-center" @click.self="close">
+      <img
+        :src="src"
+        :alt="imageAlt"
+        class="max-h-[75vh] max-w-full w-auto object-contain rounded-lg shadow-2xl select-none"
+      />
+      <div x-show="hasDetails" class="mt-4 max-w-2xl space-y-1.5 px-2">
+        <div class="flex items-center justify-center gap-2.5 flex-wrap">
+          <h3 x-show="title" x-text="title" class="font-serif text-xl sm:text-2xl text-white"></h3>
+          <span x-show="subtitle" x-text="subtitle" class="px-2.5 py-0.5 rounded-full bg-gold/20 border border-gold/40 text-gold-light text-xs font-semibold"></span>
+        </div>
+        <p x-show="description" x-text="description" class="text-white/80 text-xs sm:text-sm leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
 
   <!-- Catering & Event Enquiry Section -->
   <section id="events" class="relative py-12 lg:py-16 overflow-hidden parallax-fixed banquet-bg scroll-mt-20">

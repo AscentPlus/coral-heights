@@ -5,9 +5,106 @@ from .models import RoomType, Facility, Attraction, ContactInformation, GalleryI
 from hotel_info.models import HotelInfo, RestaurantInfo, MenuCategory, NearbyPlace
 
 
+def _build_facilities_showcase_images(facilities, transit_places, medical_places):
+    """
+    Build up to 6 side showcase photos (3 left, 3 right) for selected facilities,
+    transit points, and medical centres. Prioritizes admin-uploaded images and
+    fills remaining slots with curated photos for key places.
+    """
+    slot_configs = [
+        {'side': 'left', 'axis': 'y', 'direction': 1, 'offset_class': 'lg:mr-6', 'aspect_class': 'aspect-[4/3]'},
+        {'side': 'right', 'axis': 'x', 'direction': 1, 'offset_class': 'lg:ml-6', 'aspect_class': 'aspect-[4/3]'},
+        {'side': 'left', 'axis': 'x', 'direction': -1, 'offset_class': 'lg:ml-8', 'aspect_class': 'aspect-[5/4]'},
+        {'side': 'right', 'axis': 'y', 'direction': 1, 'offset_class': 'lg:mr-8', 'aspect_class': 'aspect-[5/4]'},
+        {'side': 'left', 'axis': 'y', 'direction': -1, 'offset_class': 'lg:mr-4', 'aspect_class': 'aspect-[4/3]'},
+        {'side': 'right', 'axis': 'x', 'direction': -1, 'offset_class': 'lg:ml-4', 'aspect_class': 'aspect-[4/3]'},
+    ]
+
+    uploaded = []
+    seen_keys = set()
+    for fac in facilities:
+        if getattr(fac, 'image', None):
+            uploaded.append({'src': fac.image.url, 'alt': fac.name})
+            seen_keys.add(('facility', fac.id))
+    for place in (*transit_places, *medical_places):
+        if getattr(place, 'image', None):
+            uploaded.append({'src': place.image.url, 'alt': place.name})
+            seen_keys.add(('place', place.id))
+
+    def _find_facility(keywords, default_label):
+        for fac in facilities:
+            if ('facility', fac.id) in seen_keys:
+                continue
+            if any(k in fac.name.lower() for k in keywords):
+                seen_keys.add(('facility', fac.id))
+                return fac.name
+        return default_label
+
+    def _find_place(places, keywords, default_label):
+        for p in places:
+            if ('place', p.id) not in seen_keys and any(k in p.name.lower() for k in keywords):
+                seen_keys.add(('place', p.id))
+                return p.name
+        for p in places:
+            if ('place', p.id) not in seen_keys:
+                seen_keys.add(('place', p.id))
+                return p.name
+        return default_label
+
+    curated_defaults = [
+        {
+            'src': '/static/images/banquet-bg.jpg',
+            'alt': _find_facility(['banquet', 'hall', 'conference'], 'Banquet Facilities'),
+        },
+        {
+            'src': '/static/images/parallax_1.jpg',
+            'alt': _find_facility(['restaurant', 'thattukada', 'dining'], 'Restaurant & Thattukada'),
+        },
+        {
+            'src': 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=700&q=80&auto=format&fit=crop',
+            'alt': _find_place(transit_places, ['railway', 'train', 'station'], 'Nearby Railway Station'),
+        },
+        {
+            'src': 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=700&q=80&auto=format&fit=crop',
+            'alt': _find_place(medical_places, ['hospital', 'medical', 'clinic'], 'Nearby Medical Centre'),
+        },
+        {
+            'src': '/static/images/hero-poster.webp',
+            'alt': _find_facility(['lobby', 'lounge', 'reception'], 'Lobby Seating Area'),
+        },
+        {
+            'src': 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=700&q=80&auto=format&fit=crop',
+            'alt': _find_place(transit_places, ['bus', 'stand', 'airport'], 'Nearby Bus Stand'),
+        },
+    ]
+
+    combined = (uploaded + curated_defaults)[:len(slot_configs)]
+    return [{**item, **cfg} for item, cfg in zip(combined, slot_configs)]
+
+
 def home_view(request):
     room_types = RoomType.objects.prefetch_related('rooms').all()
-    facilities = Facility.objects.all()
+    facilities = list(Facility.objects.all())
+    transit_places = list(
+        NearbyPlace.objects.filter(
+            place_type__in=[
+                NearbyPlace.PLACE_TYPE_RAILWAY,
+                NearbyPlace.PLACE_TYPE_BUS,
+                NearbyPlace.PLACE_TYPE_AIRPORT,
+            ]
+        ).order_by('display_order', 'distance_km', 'id')
+    )
+    medical_places = list(
+        NearbyPlace.objects.filter(
+            place_type__in=[
+                NearbyPlace.PLACE_TYPE_HOSPITAL,
+                NearbyPlace.PLACE_TYPE_PHARMACY,
+            ]
+        ).order_by('display_order', 'distance_km', 'id')
+    )
+    facilities_showcase_images = _build_facilities_showcase_images(
+        facilities, transit_places, medical_places
+    )
     attractions = Attraction.objects.all()
     hotel_info = HotelInfo.objects.first()
     restaurant_info = RestaurantInfo.objects.first()
@@ -20,6 +117,11 @@ def home_view(request):
     context = {
         'room_types': room_types,
         'facilities': facilities,
+        'transit_places': transit_places,
+        'medical_places': medical_places,
+        'facilities_left_images': [i for i in facilities_showcase_images if i['side'] == 'left'],
+        'facilities_right_images': [i for i in facilities_showcase_images if i['side'] == 'right'],
+        'facilities_showcase_images': facilities_showcase_images,
         'attractions': attractions,
         'hotel_info': hotel_info,
         'restaurant_info': restaurant_info,

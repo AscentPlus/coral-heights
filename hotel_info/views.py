@@ -222,7 +222,7 @@ def website_nearby_places(request):
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'create':
-            form = NearbyPlaceForm(request.POST)
+            form = NearbyPlaceForm(request.POST, request.FILES)
             if form.is_valid():
                 p = form.save()
                 messages.success(request, f"Nearby place '{p.name}' added successfully.")
@@ -232,7 +232,7 @@ def website_nearby_places(request):
         elif action == 'edit':
             p_id = request.POST.get('place_id')
             edit_place = get_object_or_404(NearbyPlace, id=p_id)
-            form = NearbyPlaceForm(request.POST, instance=edit_place)
+            form = NearbyPlaceForm(request.POST, request.FILES, instance=edit_place)
             if form.is_valid():
                 form.save()
                 messages.success(request, f"Nearby place '{edit_place.name}' updated successfully.")
