@@ -530,5 +530,73 @@ class FacilitiesEditorialSectionTestCase(TestCase):
         self.assertEqual(len(resp.context['facilities_showcase_images']), 6)
 
 
+class PerformanceOptimizationTestCase(TestCase):
+    """Verify automatic WebP resizing on upload and homepage context caching."""
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil
+        import tempfile
+        from django.test import override_settings
+
+        super().setUpClass()
+        cls._temp_media = tempfile.mkdtemp()
+        cls._media_override = override_settings(MEDIA_ROOT=cls._temp_media)
+        cls._media_override.enable()
+
+        def _cleanup():
+            cls._media_override.disable()
+            shutil.rmtree(cls._temp_media, ignore_errors=True)
+
+        cls.addClassCleanup(_cleanup)
+
+    def test_large_uploaded_image_is_resized_and_converted_to_webp(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from content.models import GalleryImage
+
+        buf = BytesIO()
+        Image.new('RGB', (2400, 1800), color='teal').save(buf, 'jpeg')
+        buf.seek(0)
+        upload = SimpleUploadedFile('large_photo.jpg', buf.read(), content_type='image/jpeg')
+
+        item = GalleryImage.objects.create(title='Large Photo', media_type='image', image=upload)
+        self.assertTrue(item.image.name.endswith('.webp'))
+        self.assertEqual(item.image_width, 1600)
+        self.assertEqual(item.image_height, 1200)
+
+    def test_home_public_context_cache_and_invalidation(self):
+        from django.core.cache import cache
+        from django.test import override_settings
+        from content.models import RoomType
+        from content.views import HOME_CONTEXT_CACHE_KEY
+
+        with override_settings(CACHES={
+            'default': {
+                'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+                'LOCATION': 'perf-test-cache-method',
+            }
+        }):
+            # First request may lazily initialize singleton info rows via get_or_create
+            resp1 = self.client.get('/')
+            self.assertEqual(resp1.status_code, 200)
+
+            cache.delete(HOME_CONTEXT_CACHE_KEY)
+            resp2 = self.client.get('/')
+            self.assertEqual(resp2.status_code, 200)
+            self.assertIsNotNone(cache.get(HOME_CONTEXT_CACHE_KEY))
+
+            # Saving a RoomType should invalidate the cached context
+            RoomType.objects.create(
+                name='Cached Suite',
+                slug='cached-suite',
+                base_price_per_night=6000,
+                short_description='Cache test room',
+            )
+            self.assertIsNone(cache.get(HOME_CONTEXT_CACHE_KEY))
+
+
+
 
 

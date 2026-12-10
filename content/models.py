@@ -1,6 +1,8 @@
 from django.core.validators import FileExtensionValidator
 from django.db import models
 
+from .image_utils import optimize_uploaded_image
+
 
 class RoomType(models.Model):
     name = models.CharField(max_length=100)
@@ -38,6 +40,10 @@ class RoomType(models.Model):
             except ValueError:
                 pass
         return self.image_url
+
+    def save(self, *args, **kwargs):
+        optimize_uploaded_image(self.image, max_dimension=1400)
+        super().save(*args, **kwargs)
 
 
 class Room(models.Model):
@@ -226,6 +232,7 @@ class Facility(models.Model):
         current = (self.icon_svg_d or '').strip()
         if not current or current in _KNOWN_AUTO_ICONS:
             self.icon_svg_d = resolve_facility_icon(self.name)
+        optimize_uploaded_image(self.image, max_dimension=1200)
         super().save(*args, **kwargs)
 
 
@@ -254,6 +261,10 @@ class Attraction(models.Model):
             except ValueError:
                 pass
         return self.image_url
+
+    def save(self, *args, **kwargs):
+        optimize_uploaded_image(self.image, max_dimension=1200)
+        super().save(*args, **kwargs)
 
 
 
@@ -374,3 +385,8 @@ class GalleryImage(models.Model):
             return bool(self.image and self.image.height > self.image.width)
         except Exception:
             return False
+
+    def save(self, *args, **kwargs):
+        if self.media_type == 'image' and self.image:
+            optimize_uploaded_image(self.image, max_dimension=1600)
+        super().save(*args, **kwargs)

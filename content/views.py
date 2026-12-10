@@ -1,8 +1,15 @@
+import logging
+
+from django.core.cache import cache
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse
 from django.urls import reverse
 from .models import RoomType, Facility, Attraction, ContactInformation, GalleryImage, HOME_GALLERY_MAX
 from hotel_info.models import HotelInfo, RestaurantInfo, MenuCategory, NearbyPlace
+
+logger = logging.getLogger(__name__)
+HOME_CONTEXT_CACHE_KEY = 'content:home_public_context:v1'
+HOME_CONTEXT_CACHE_TTL = 300
 
 
 def _build_facilities_showcase_images(facilities, transit_places, medical_places):
@@ -82,8 +89,15 @@ def _build_facilities_showcase_images(facilities, transit_places, medical_places
     return [{**item, **cfg} for item, cfg in zip(combined, slot_configs)]
 
 
-def home_view(request):
-    room_types = RoomType.objects.prefetch_related('rooms').all()
+def _get_home_public_context():
+    try:
+        cached = cache.get(HOME_CONTEXT_CACHE_KEY)
+        if cached is not None:
+            return cached
+    except Exception:
+        cached = None
+
+    room_types = list(RoomType.objects.prefetch_related('rooms').all())
     facilities = list(Facility.objects.all())
     transit_places = list(
         NearbyPlace.objects.filter(
@@ -105,14 +119,11 @@ def home_view(request):
     facilities_showcase_images = _build_facilities_showcase_images(
         facilities, transit_places, medical_places
     )
-    attractions = Attraction.objects.all()
+    attractions = list(Attraction.objects.all())
     hotel_info = HotelInfo.objects.first()
     restaurant_info = RestaurantInfo.objects.first()
     contact_info = ContactInformation.objects.first()
-    gallery_images = GalleryImage.objects.filter(show_on_home=True)[:HOME_GALLERY_MAX]
-
-    enquiry_errors = request.session.pop('enquiry_errors', None)
-    enquiry_data = request.session.pop('enquiry_data', None)
+    gallery_images = list(GalleryImage.objects.filter(show_on_home=True)[:HOME_GALLERY_MAX])
 
     context = {
         'room_types': room_types,
@@ -127,6 +138,20 @@ def home_view(request):
         'restaurant_info': restaurant_info,
         'contact_info': contact_info,
         'gallery_images': gallery_images,
+    }
+    try:
+        cache.set(HOME_CONTEXT_CACHE_KEY, context, HOME_CONTEXT_CACHE_TTL)
+    except Exception as exc:
+        logger.warning("Failed to cache home public context: %s", exc)
+    return context
+
+
+def home_view(request):
+    enquiry_errors = request.session.pop('enquiry_errors', None)
+    enquiry_data = request.session.pop('enquiry_data', None)
+
+    context = {
+        **_get_home_public_context(),
         'enquiry_errors': enquiry_errors,
         'enquiry_data': enquiry_data or {},
     }

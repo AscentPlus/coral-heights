@@ -788,7 +788,9 @@
       />
       <div x-show="hasDetails" class="mt-4 max-w-2xl space-y-1.5 px-2">
         <div class="flex items-center justify-center gap-2.5 flex-wrap">
-          <h3 x-show="title" x-text="title" class="font-serif text-xl sm:text-2xl text-white"></h3>
+          <template x-if="title">
+            <h3 x-text="title" class="font-serif text-xl sm:text-2xl text-white"></h3>
+          </template>
           <span x-show="subtitle" x-text="subtitle" class="px-2.5 py-0.5 rounded-full bg-gold/20 border border-gold/40 text-gold-light text-xs font-semibold"></span>
         </div>
         <p x-show="description" x-text="description" class="text-white/80 text-xs sm:text-sm leading-relaxed"></p>

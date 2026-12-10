@@ -1,11 +1,13 @@
 """Signal handlers to delete unused image files when content models change."""
 
-from django.db.models.signals import post_delete, pre_save
+from django.core.cache import cache
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
-from hotel_info.models import NearbyPlace
+from hotel_info.models import HotelInfo, NearbyPlace, RestaurantInfo
 
-from .models import Attraction, Facility, GalleryImage, RoomType
+from .models import Attraction, ContactInformation, Facility, GalleryImage, Room, RoomType
+from .views import HOME_CONTEXT_CACHE_KEY
 
 
 def _delete_unused_file(model_class, field_name, file_field, exclude_pk=None):
@@ -60,4 +62,30 @@ def delete_image_on_delete(sender, instance, **kwargs):
         file_field = getattr(instance, field_name)
         if file_field:
             _delete_unused_file(sender, field_name, file_field)
+
+
+@receiver(post_save, sender=RoomType)
+@receiver(post_save, sender=Room)
+@receiver(post_save, sender=Facility)
+@receiver(post_save, sender=Attraction)
+@receiver(post_save, sender=GalleryImage)
+@receiver(post_save, sender=ContactInformation)
+@receiver(post_save, sender=NearbyPlace)
+@receiver(post_save, sender=HotelInfo)
+@receiver(post_save, sender=RestaurantInfo)
+@receiver(post_delete, sender=RoomType)
+@receiver(post_delete, sender=Room)
+@receiver(post_delete, sender=Facility)
+@receiver(post_delete, sender=Attraction)
+@receiver(post_delete, sender=GalleryImage)
+@receiver(post_delete, sender=ContactInformation)
+@receiver(post_delete, sender=NearbyPlace)
+@receiver(post_delete, sender=HotelInfo)
+@receiver(post_delete, sender=RestaurantInfo)
+def invalidate_home_public_context_cache(sender, **kwargs):
+    """Clear cached homepage context whenever public content changes."""
+    try:
+        cache.delete(HOME_CONTEXT_CACHE_KEY)
+    except Exception:
+        pass
 
