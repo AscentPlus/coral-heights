@@ -1507,16 +1507,19 @@ document.addEventListener('alpine:init', () => {
         // Clone sets before and after so scrolling is seamless in both directions
         const beforeFrag = document.createDocumentFragment();
         const afterFrag = document.createDocumentFragment();
-        originals.forEach((item) => {
-          const cloneBefore = item.cloneNode(true);
-          cloneBefore.classList.add('visible');
-          cloneBefore.setAttribute('aria-hidden', 'true');
-          beforeFrag.appendChild(cloneBefore);
+        const prepareClone = (item) => {
+          const clone = item.cloneNode(true);
+          clone.classList.add('visible');
+          clone.setAttribute('aria-hidden', 'true');
+          clone.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach((el) => {
+            el.setAttribute('tabindex', '-1');
+          });
+          return clone;
+        };
 
-          const cloneAfter = item.cloneNode(true);
-          cloneAfter.classList.add('visible');
-          cloneAfter.setAttribute('aria-hidden', 'true');
-          afterFrag.appendChild(cloneAfter);
+        originals.forEach((item) => {
+          beforeFrag.appendChild(prepareClone(item));
+          afterFrag.appendChild(prepareClone(item));
         });
 
         track.insertBefore(beforeFrag, track.firstChild);
